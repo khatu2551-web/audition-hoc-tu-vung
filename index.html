@@ -8,13 +8,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js r128 cho sân khấu & nhân vật người 3D -->
+    <!-- Three.js r128 cho sân khấu & nhân vật Chibi 3D -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- Tone.js cho nhạc nền Dance-Pop & tiếng tách Audition -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- QRCode.js để tạo mã QR cho học sinh quét -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- MQTT.js qua WebSocket bảo mật (WSS) để kết nối trực tiếp ĐT <-> Máy tính trên Vercel -->
+    <!-- MQTT.js dự phòng song song với kênh HTTPS/SSE cổng 443 -->
     <script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js"></script>
 
     <style>
@@ -40,7 +40,7 @@
             font-family: 'Orbitron', 'Be Vietnam Pro', sans-serif;
         }
 
-        /* Khung 3D phủ toàn màn hình (chỉ dùng cho màn hình Giáo viên / Solo) */
+        /* Khung 3D phủ toàn màn hình (chỉ dùng cho Màn hình Giáo viên / Solo) */
         #stage-canvas-wrap {
             position: fixed;
             inset: 0;
@@ -215,6 +215,11 @@
             transform: scale(1.05);
             box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
         }
+        .letter-orb.reveal {
+            background: radial-gradient(circle at 30% 30%, #fca5a5 0%, #dc2626 70%, #7f1d1d 100%);
+            border-color: #fef08a;
+            color: #ffffff;
+        }
         .letter-orb.error {
             background: radial-gradient(circle at 30% 30%, #fca5a5, #dc2626);
             border-color: #ffffff;
@@ -270,7 +275,7 @@
             filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.85)) drop-shadow(0 4px 0 #450a0a);
         }
 
-        /* Thẻ chọn nhân vật người 3D */
+        /* Thẻ chọn nhân vật Chibi 3D */
         .char-card {
             border: 2px solid rgba(168, 85, 247, 0.45);
             background: rgba(30, 27, 75, 0.68);
@@ -407,7 +412,7 @@
         <div id="lobby-overlay" class="fixed inset-x-0 bottom-3 z-20 flex justify-center px-3 pointer-events-none">
             <div class="au-panel rounded-3xl p-4 sm:p-5 w-full max-w-2xl max-h-[calc(100vh-74px)] overflow-y-auto pointer-events-auto">
                 <div class="text-center">
-                    <div class="text-[11px] font-extrabold text-cyan-300 uppercase tracking-widest">✨ SÀN NHẢY 3D NHÂN VẬT NGƯỜI • GIỚI HẠN 3 LƯỢT ✨</div>
+                    <div class="text-[11px] font-extrabold text-cyan-300 uppercase tracking-widest">✨ SÀN NHẢY 3D CHIBI • GIỚI HẠN 3 LƯỢT • ĐẤU QR ✨</div>
                     <h1 class="font-cyber text-xl sm:text-3xl font-black bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-yellow-300 bg-clip-text text-transparent mt-0.5">
                         AUDITION HỌC TỪ VỰNG 3D
                     </h1>
@@ -433,7 +438,7 @@
                                 <span id="room-code-display" class="font-cyber text-base text-yellow-300 tracking-widest">#----</span>
                             </div>
                             <div id="qr-code-box" class="bg-white p-2 rounded-xl inline-block shadow-lg"></div>
-                            <div id="firebase-status-text" class="text-[10px] font-bold text-emerald-300 mt-1.5">🔄 Đang kết nối máy chủ phòng...</div>
+                            <div id="net-status-host" class="text-[10px] font-bold text-amber-300 mt-1.5">🔄 Đang mở phòng trực tuyến...</div>
                             <div class="flex gap-1.5 mt-2">
                                 <button id="btn-copy-link" class="neon-btn flex-1 py-1.5 px-2 rounded-lg bg-cyan-600/80 text-white text-[11px] font-extrabold">📋 Copy Link</button>
                                 <button id="btn-open-student-tab" class="neon-btn flex-1 py-1.5 px-2 rounded-lg bg-fuchsia-600/80 text-white text-[11px] font-extrabold">📱 Mở thử ĐT</button>
@@ -445,11 +450,11 @@
                             <!-- Slot P1 -->
                             <div id="slot-card-p1" class="rounded-2xl p-3 bg-gradient-to-r from-pink-950/70 to-cyan-950/60 border-2 border-cyan-400/60 flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <div id="slot-p1-icon" class="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-300 flex items-center justify-center text-2xl shrink-0">👤</div>
+                                    <div id="slot-p1-icon" class="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-300 flex items-center justify-center text-2xl shrink-0">🧸</div>
                                     <div class="min-w-0">
                                         <div class="text-[10px] font-black text-cyan-300 uppercase">NGƯỜI CHƠI 1 (BÊN TRÁI)</div>
                                         <div id="slot-p1-name" class="text-sm font-black text-white truncate">Đang chờ quét mã QR...</div>
-                                        <div id="slot-p1-char" class="text-[11px] font-bold text-pink-200">Chưa chọn nhân vật</div>
+                                        <div id="slot-p1-char" class="text-[11px] font-bold text-pink-200">Mặc định: Mimi (Áo vàng)</div>
                                     </div>
                                 </div>
                                 <span id="slot-p1-status" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[10px] font-black shrink-0">CHỜ</span>
@@ -458,11 +463,11 @@
                             <!-- Slot P2 -->
                             <div id="slot-card-p2" class="rounded-2xl p-3 bg-gradient-to-r from-purple-950/70 to-orange-950/60 border-2 border-orange-400/60 flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <div id="slot-p2-icon" class="w-11 h-11 rounded-xl bg-orange-500/20 border border-orange-300 flex items-center justify-center text-2xl shrink-0">👤</div>
+                                    <div id="slot-p2-icon" class="w-11 h-11 rounded-xl bg-orange-500/20 border border-orange-300 flex items-center justify-center text-2xl shrink-0">🧡</div>
                                     <div class="min-w-0">
                                         <div class="text-[10px] font-black text-orange-300 uppercase">NGƯỜI CHƠI 2 (BÊN PHẢI)</div>
                                         <div id="slot-p2-name" class="text-sm font-black text-white truncate">Đang chờ quét mã QR...</div>
-                                        <div id="slot-p2-char" class="text-[11px] font-bold text-amber-200">Chưa chọn nhân vật</div>
+                                        <div id="slot-p2-char" class="text-[11px] font-bold text-amber-200">Mặc định: Kaito (Áo cam)</div>
                                     </div>
                                 </div>
                                 <span id="slot-p2-status" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[10px] font-black shrink-0">CHỜ</span>
@@ -471,7 +476,7 @@
                             <!-- Nút Test Nhanh 2 Người (Bot) & Bắt đầu đấu -->
                             <div class="flex flex-wrap gap-2 pt-1">
                                 <button id="btn-add-bots" class="neon-btn flex-1 py-2.5 px-3 rounded-xl bg-white/10 border border-amber-400/60 text-amber-200 font-extrabold text-xs">
-                                    🤖 Thêm Bot / Test Nhanh 2 Người
+                                    🤖 Thêm Bot / Test Nhanh 2P
                                 </button>
                                 <button id="btn-start-mp" class="neon-btn flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 via-fuchsia-500 to-pink-500 border-2 border-white text-white font-black text-xs sm:text-sm shadow-[0_0_20px_rgba(236,72,153,0.55)]">
                                     ▶ BẮT ĐẦU ĐẤU 2 NGƯỜI!
@@ -523,7 +528,7 @@
         </div>
 
         <!-- CHỮ CHẤM ĐIỂM CHẾ ĐỘ SOLO -->
-        <div id="solo-judge-popup" class="judge-pop-box fixed top-[28%] left-1/2 z-45">
+        <div id="solo-judge-popup" class="judge-pop-box fixed top-[28%] left-1/2 z-40">
             <div id="solo-judge-word" class="font-cyber text-4xl sm:text-6xl font-black italic tracking-wider judge-perfect">PERFECT!</div>
             <div id="solo-judge-sub" class="text-sm sm:text-lg font-black text-cyan-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] mt-0.5"></div>
         </div>
@@ -581,10 +586,9 @@
         </div>
 
         <!-- HUD CHIA ĐÔI 2 NGƯỜI TRÊN MÀN HÌNH GIÁO VIÊN (SPLIT-SCREEN 50/50) -->
-        <div id="mp-split-hud" class="hidden fixed inset-0 z-25 pointer-events-none flex">
+        <div id="mp-split-hud" class="hidden fixed inset-0 z-20 pointer-events-none flex">
             <!-- NỬA TRÁI: NGƯỜI CHƠI 1 -->
             <div class="w-1/2 h-full relative split-frame-p1 flex flex-col justify-between pt-16 pb-3 px-2.5 sm:px-4">
-                <!-- Thẻ điểm P1 trên -->
                 <div class="au-pill rounded-2xl px-3 py-2 border-cyan-400/80 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="text-[10px] font-black text-cyan-300 uppercase">P1 • BÊN TRÁI</div>
@@ -596,13 +600,11 @@
                     </div>
                 </div>
 
-                <!-- Popup chấm điểm P1 -->
                 <div id="mp-p1-judge" class="judge-pop-box absolute top-[44%] left-1/2 z-40">
                     <div id="mp-p1-judge-word" class="font-cyber text-3xl sm:text-5xl font-black italic judge-perfect">PERFECT!</div>
                     <div id="mp-p1-judge-sub" class="text-xs sm:text-sm font-black text-cyan-200 mt-0.5"></div>
                 </div>
 
-                <!-- Bảng từ & thanh nhịp P1 dưới -->
                 <div class="au-panel rounded-2xl p-2.5 sm:p-3 border-cyan-400/70">
                     <div class="flex items-center justify-between gap-1.5 mb-1.5">
                         <div id="mp-p1-meaning" class="text-xs sm:text-base font-black text-yellow-200 truncate">Đang tải...</div>
@@ -623,7 +625,6 @@
 
             <!-- NỬA PHẢI: NGƯỜI CHƠI 2 -->
             <div class="w-1/2 h-full relative split-frame-p2 flex flex-col justify-between pt-16 pb-3 px-2.5 sm:px-4">
-                <!-- Thẻ điểm P2 trên -->
                 <div class="au-pill rounded-2xl px-3 py-2 border-orange-400/80 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="text-[10px] font-black text-orange-300 uppercase">P2 • BÊN PHẢI</div>
@@ -635,13 +636,11 @@
                     </div>
                 </div>
 
-                <!-- Popup chấm điểm P2 -->
                 <div id="mp-p2-judge" class="judge-pop-box absolute top-[44%] left-1/2 z-40">
                     <div id="mp-p2-judge-word" class="font-cyber text-3xl sm:text-5xl font-black italic judge-perfect">PERFECT!</div>
                     <div id="mp-p2-judge-sub" class="text-xs sm:text-sm font-black text-amber-200 mt-0.5"></div>
                 </div>
 
-                <!-- Bảng từ & thanh nhịp P2 dưới -->
                 <div class="au-panel rounded-2xl p-2.5 sm:p-3 border-orange-400/70">
                     <div class="flex items-center justify-between gap-1.5 mb-1.5">
                         <div id="mp-p2-meaning" class="text-xs sm:text-base font-black text-yellow-200 truncate">Đang tải...</div>
@@ -668,7 +667,7 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- B. GIAO DIỆN ĐIỆN THOẠI HỌC SINH (?room=XXXX&role=student)                -->
+    <!-- B. GIAO DIỆN ĐIỆN THOẠI HỌC SINH (?r=XXXX&s=YYYY)                         -->
     <!-- ========================================================================= -->
     <div id="student-root" class="hidden fixed inset-0 z-40 bg-gradient-to-b from-[#130833] via-[#0c0624] to-[#070316] flex flex-col overflow-hidden">
         <!-- Bước 1: Màn hình Đăng nhập phòng -->
@@ -682,7 +681,7 @@
                         AUDITION TỪ VỰNG
                     </h1>
                     <p class="text-xs text-purple-200 font-semibold mt-0.5">Nhập tên, chọn vị trí và vũ công của bạn!</p>
-                    <div id="stu-net-status" class="text-[11px] font-extrabold text-amber-300 mt-1.5">🔄 Đang kết nối máy chủ phòng...</div>
+                    <div id="net-status-stu" class="text-[11px] font-extrabold text-amber-300 mt-1.5">🔄 Đang kết nối máy giáo viên...</div>
                 </div>
 
                 <div>
@@ -732,10 +731,10 @@
         <div id="stu-wait-view" class="hidden flex-1 flex flex-col items-center justify-center p-5 text-center max-w-md mx-auto w-full">
             <div class="au-panel rounded-3xl p-6 w-full space-y-3">
                 <div class="text-5xl animate-bounce">🎧</div>
-                <div class="text-xs font-black text-emerald-300 uppercase">ĐÃ KẾT NỐI PHÒNG #<span id="stu-wait-room">----</span></div>
+                <div class="text-xs font-black text-emerald-300 uppercase">PHÒNG ĐẤU #<span id="stu-wait-room">----</span></div>
                 <h2 id="stu-wait-name" class="text-2xl font-black text-yellow-300">Học sinh</h2>
                 <p class="text-sm text-purple-200 font-semibold">
-                    Nhân vật 3D của bạn đã đứng trên sân khấu!<br>Chờ giáo viên bấm <b>BẮT ĐẦU</b> nhé...
+                    Nhân vật 3D của bạn sẽ xuất hiện trên màn hình giáo viên!<br>Chờ giáo viên bấm <b>BẮT ĐẦU</b> nhé...
                 </p>
                 <div id="stu-wait-ack" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-xs font-bold text-amber-200">
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span> Đang đồng bộ với máy giáo viên...
@@ -743,9 +742,8 @@
             </div>
         </div>
 
-        <!-- Bước 3: Màn hình Chơi trên Điện Thoại (Chỉ hiển thị phần của riêng học sinh) -->
+        <!-- Bước 3: Màn hình Chơi trên Điện Thoại (Chỉ hiển thị phần chơi riêng) -->
         <div id="stu-play-view" class="hidden flex-1 flex flex-col justify-between p-2.5 max-w-md mx-auto w-full h-full">
-            <!-- Thanh trên gọn gàng -->
             <div class="au-pill rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <div id="stu-hud-name" class="text-xs font-black text-cyan-200 truncate">Học sinh</div>
@@ -761,7 +759,6 @@
                 </div>
             </div>
 
-            <!-- Khung giữa: Nghĩa tiếng Việt + Bóng chữ cái + Popup chấm điểm -->
             <div class="relative flex-1 flex flex-col items-center justify-center my-2 au-panel rounded-3xl p-3.5 text-center">
                 <div id="stu-judge-popup" class="judge-pop-box absolute top-1/2 left-1/2 z-30">
                     <div id="stu-judge-word" class="font-cyber text-4xl font-black italic judge-perfect">PERFECT!</div>
@@ -773,7 +770,6 @@
                 <div id="stu-letters-row" class="flex flex-wrap items-center justify-center gap-1.5 min-h-[42px]"></div>
             </div>
 
-            <!-- Thanh nhịp điệu + Nút SPACE/NHẢY! siêu nhạy + Bàn phím QWERTY -->
             <div class="space-y-2 pb-1">
                 <div class="au-panel rounded-2xl p-2.5">
                     <div class="beat-track mb-2">
@@ -789,7 +785,7 @@
                     </button>
                 </div>
 
-                <!-- Bàn phím QWERTY mobile có nút Xóa -->
+                <!-- Bàn phím QWERTY mobile -->
                 <div class="au-panel rounded-2xl p-1.5 space-y-1.5">
                     <div class="flex justify-center gap-1" id="mvk-row-1"></div>
                     <div class="flex justify-center gap-1 px-2" id="mvk-row-2"></div>
@@ -929,713 +925,2578 @@
         </div>
     </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+<script>
+(() => {
+    // =========================================================================
+    // 1. KHO TỪ VỰNG, CẤU HÌNH NHÂN VẬT CHIBI 3D & TRẠNG THÁI CHUNG
+    // =========================================================================
+    const VOCAB_PACKS = {
+        food: {
+            title: '🍳 Đồ ăn & Nấu nướng',
+            words: [
+                { word: 'COOKING OIL', meaning: 'Dầu ăn' },
+                { word: 'ROAST CHICKEN', meaning: 'Gà quay' },
+                { word: 'FRIED RICE', meaning: 'Cơm chiên' },
+                { word: 'NOODLE SOUP', meaning: 'Phở / Mì nước' },
+                { word: 'FRESH SALAD', meaning: 'Rau trộn tươi' },
+                { word: 'APPLE PIE', meaning: 'Bánh táo' },
+                { word: 'GREEN TEA', meaning: 'Trà xanh' },
+                { word: 'SWEET CAKE', meaning: 'Bánh ngọt' },
+                { word: 'HOT COFFEE', meaning: 'Cà phê nóng' },
+                { word: 'SPRING ROLL', meaning: 'Chả giò / Nem rán' },
+                { word: 'BEEF STEAK', meaning: 'Bò bít tết' },
+                { word: 'FRUIT JUICE', meaning: 'Nước ép trái cây' }
+            ]
+        },
+        animals: {
+            title: '🐾 Thế giới Động vật',
+            words: [
+                { word: 'ELEPHANT', meaning: 'Con voi' },
+                { word: 'KANGAROO', meaning: 'Chuột túi' },
+                { word: 'DOLPHIN', meaning: 'Cá heo' },
+                { word: 'PENGUIN', meaning: 'Chim cánh cụt' },
+                { word: 'BUTTERFLY', meaning: 'Con bướm' },
+                { word: 'GIRAFFE', meaning: 'Hươu cao cổ' },
+                { word: 'SQUIRREL', meaning: 'Con sóc' },
+                { word: 'CROCODILE', meaning: 'Cá sấu' },
+                { word: 'FLAMINGO', meaning: 'Chim hồng hạc' },
+                { word: 'HEDGEHOG', meaning: 'Con nhím' }
+            ]
+        },
+        school: {
+            title: '🏫 Trường học & Lớp',
+            words: [
+                { word: 'CLASSROOM', meaning: 'Phòng học' },
+                { word: 'NOTEBOOK', meaning: 'Quyển vở' },
+                { word: 'BACKPACK', meaning: 'Ba lô đi học' },
+                { word: 'HOMEWORK', meaning: 'Bài tập về nhà' },
+                { word: 'BLACKBOARD', meaning: 'Bảng đen' },
+                { word: 'TEXTBOOK', meaning: 'Sách giáo khoa' },
+                { word: 'LIBRARY', meaning: 'Thư viện' },
+                { word: 'CHEMISTRY', meaning: 'Môn Hóa học' },
+                { word: 'GEOGRAPHY', meaning: 'Môn Địa lý' },
+                { word: 'PLAYGROUND', meaning: 'Sân trường' }
+            ]
+        },
+        travel: {
+            title: '✈️ Du lịch & Khám phá',
+            words: [
+                { word: 'AIRPORT', meaning: 'Sân bay' },
+                { word: 'PASSPORT', meaning: 'Hộ chiếu' },
+                { word: 'SUITCASE', meaning: 'Va li du lịch' },
+                { word: 'MOUNTAIN', meaning: 'Ngọn núi' },
+                { word: 'WATERFALL', meaning: 'Thác nước' },
+                { word: 'ADVENTURE', meaning: 'Chuyến phiêu lưu' },
+                { word: 'CAMPING', meaning: 'Cắm trại' },
+                { word: 'ISLAND', meaning: 'Hòn đảo' },
+                { word: 'SOUVENIR', meaning: 'Quà lưu niệm' },
+                { word: 'MAP GUIDE', meaning: 'Bản đồ chỉ dẫn' }
+            ]
+        }
+    };
 
-// =============================================================================
-// 1. KHO TỪ VỰNG, CẤU HÌNH NHÂN VẬT NGƯỜI 3D & TRẠNG THÁI CHUNG
-// =============================================================================
-const VOCAB_PACKS = {
-    food: {
-        title: '🍳 Đồ ăn & Nấu nướng',
-        words: [
-            { word: 'COOKING OIL', meaning: 'Dầu ăn' },
-            { word: 'ROAST CHICKEN', meaning: 'Gà quay' },
-            { word: 'FRIED RICE', meaning: 'Cơm chiên' },
-            { word: 'NOODLE SOUP', meaning: 'Phở / Mì nước' },
-            { word: 'FRESH SALAD', meaning: 'Rau trộn tươi' },
-            { word: 'APPLE PIE', meaning: 'Bánh táo' },
-            { word: 'GREEN TEA', meaning: 'Trà xanh' },
-            { word: 'SWEET CAKE', meaning: 'Bánh ngọt' },
-            { word: 'HOT COFFEE', meaning: 'Cà phê nóng' },
-            { word: 'SPRING ROLL', meaning: 'Chả giò / Nem rán' },
-            { word: 'BEEF STEAK', meaning: 'Bò bít tết' },
-            { word: 'FRUIT JUICE', meaning: 'Nước ép trái cây' }
-        ]
-    },
-    animals: {
-        title: '🐾 Thế giới Động vật',
-        words: [
-            { word: 'ELEPHANT', meaning: 'Con voi' },
-            { word: 'KANGAROO', meaning: 'Chuột túi' },
-            { word: 'DOLPHIN', meaning: 'Cá heo' },
-            { word: 'PENGUIN', meaning: 'Chim cánh cụt' },
-            { word: 'BUTTERFLY', meaning: 'Con bướm' },
-            { word: 'GIRAFFE', meaning: 'Hươu cao cổ' },
-            { word: 'SQUIRREL', meaning: 'Con sóc' },
-            { word: 'CROCODILE', meaning: 'Cá sấu' },
-            { word: 'FLAMINGO', meaning: 'Chim hồng hạc' },
-            { word: 'HEDGEHOG', meaning: 'Con nhím' }
-        ]
-    },
-    school: {
-        title: '🏫 Trường học & Lớp',
-        words: [
-            { word: 'CLASSROOM', meaning: 'Phòng học' },
-            { word: 'NOTEBOOK', meaning: 'Quyển vở' },
-            { word: 'BACKPACK', meaning: 'Ba lô đi học' },
-            { word: 'HOMEWORK', meaning: 'Bài tập về nhà' },
-            { word: 'BLACKBOARD', meaning: 'Bảng đen' },
-            { word: 'TEXTBOOK', meaning: 'Sách giáo khoa' },
-            { word: 'LIBRARY', meaning: 'Thư viện' },
-            { word: 'CHEMISTRY', meaning: 'Môn Hóa học' },
-            { word: 'GEOGRAPHY', meaning: 'Môn Địa lý' },
-            { word: 'PLAYGROUND', meaning: 'Sân trường' }
-        ]
-    },
-    travel: {
-        title: '✈️ Du lịch & Khám phá',
-        words: [
-            { word: 'AIRPORT', meaning: 'Sân bay' },
-            { word: 'PASSPORT', meaning: 'Hộ chiếu' },
-            { word: 'SUITCASE', meaning: 'Va li du lịch' },
-            { word: 'MOUNTAIN', meaning: 'Ngọn núi' },
-            { word: 'WATERFALL', meaning: 'Thác nước' },
-            { word: 'ADVENTURE', meaning: 'Chuyến phiêu lưu' },
-            { word: 'CAMPING', meaning: 'Cắm trại' },
-            { word: 'ISLAND', meaning: 'Hòn đảo' },
-            { word: 'SOUVENIR', meaning: 'Quà lưu niệm' },
-            { word: 'MAP GUIDE', meaning: 'Bản đồ chỉ dẫn' }
-        ]
-    }
-};
+    const CHAR_INFO = {
+        mimi:  { name: 'Mimi',  emoji: '🧸', desc: 'Áo vàng búi tóc' },
+        kaito: { name: 'Kaito', emoji: '🧡', desc: 'Áo cam tóc xù' },
+        hana:  { name: 'Hana',  emoji: '🎀', desc: 'Áo mint búi đôi' },
+        leo:   { name: 'Leo',   emoji: '⚡', desc: 'Áo xanh năng động' }
+    };
 
-const CHAR_INFO = {
-    mimi:  { name: 'Mimi',  emoji: '🧸', desc: 'Áo vàng búi tóc' },
-    kaito: { name: 'Kaito', emoji: '🧡', desc: 'Áo cam tóc xù' },
-    hana:  { name: 'Hana',  emoji: '🎀', desc: 'Áo mint búi đôi' },
-    leo:   { name: 'Leo',   emoji: '⚡', desc: 'Áo xanh năng động' }
-};
+    const MAX_PASSES = 3;
+    const SWEET_CENTER = 0.79;
 
-const urlParams = new URLSearchParams(window.location.search);
-const PARAM_ROOM = urlParams.get('r') || urlParams.get('room');
-const PARAM_SID = urlParams.get('s') || urlParams.get('sid');
-const IS_STUDENT = Boolean(PARAM_ROOM) && (urlParams.has('r') || urlParams.get('role') === 'student');
-const INITIAL_ROOM = PARAM_ROOM || String(Math.floor(1000 + Math.random() * 9000));
-const INITIAL_SID = PARAM_SID || Math.random().toString(36).slice(2, 6);
+    const urlParams = new URLSearchParams(window.location.search);
+    const PARAM_ROOM = urlParams.get('r') || urlParams.get('room');
+    const PARAM_SID = urlParams.get('s') || urlParams.get('sid');
+    const IS_STUDENT = Boolean(PARAM_ROOM);
+    const INITIAL_ROOM = PARAM_ROOM || String(Math.floor(1000 + Math.random() * 9000));
+    const INITIAL_SID = PARAM_SID || Math.random().toString(36).slice(2, 6);
 
-const state = {
-    role: IS_STUDENT ? 'student' : 'host',
-    roomCode: INITIAL_ROOM,
-    roomSid: INITIAL_SID,
-    matchId: 0,
-    hostTab: 'qr', // qr | solo
-    phase: 'LOBBY', // LOBBY | SOLO_PLAY | MP_PLAY | SUMMARY
-// ... existing code ... -->
-    // Trạng thái riêng của Điện thoại Học Sinh
-    student: {
-        slot: 'p1',
-        name: '',
-        charId: 'mimi',
-        joined: false,
-        acked: false,
-        lastMatchId: 0,
-        roomStatus: 'waiting',
-        runtime: createPlayerRuntime('', 'mimi')
-    }
-};
-// ... existing code ... -->
-// =============================================================================
-// 2. KẾT NỐI ĐA KÊNH THỜI GIAN THỰC (MQTT WSS CHO VERCEL + BROADCASTCHANNEL + FIREBASE)
-// =============================================================================
-let db = null;
-let auth = null;
-let currentUser = null;
-let roomUnsub = null;
-
-// Bộ điều phối kết nối đa kênh giúp chạy mượt cả trên Vercel.com lẫn Preview Sandbox
-const roomNet = {
-    mode: 'none', // 'firebase' | 'mqtt' | 'local'
-    connected: false,
-    mqttClient: null,
-    bc: null,
-    brokerIdx: 0,
-    brokers: [
-        'wss://broker.emqx.io:8084/mqtt',
-        'wss://broker.hivemq.com:8884/mqtt'
-    ],
-    onHostState: null,
-    onStudentMsg: null,
-    topicPrefix: `audition3d_vn/r/${INITIAL_ROOM}_${INITIAL_SID}`
-};
-
-function setNetStatusUI(msg, isReady = false) {
-    const hostEl = document.getElementById('firebase-status-text');
-    const stuEl = document.getElementById('stu-net-status');
-    if (hostEl) {
-        hostEl.textContent = msg;
-        hostEl.className = `text-[10px] font-bold mt-1.5 ${isReady ? 'text-emerald-300' : 'text-amber-300'}`;
-    }
-    if (stuEl) {
-        stuEl.textContent = msg;
-        stuEl.className = `text-[11px] font-extrabold mt-1.5 ${isReady ? 'text-emerald-300' : 'text-amber-300'}`;
-    }
-}
-
-// Tải dự phòng MQTT.js từ unpkg nếu CDN jsDelivr bị chặn
-function ensureMqttScript() {
-    return new Promise((resolve) => {
-        if (typeof window.mqtt !== 'undefined') return resolve(true);
-        const s = document.createElement('script');
-        s.src = 'https://unpkg.com/mqtt/dist/mqtt.min.js';
-        s.onload = () => resolve(typeof window.mqtt !== 'undefined');
-        s.onerror = () => resolve(false);
-        document.head.appendChild(s);
-    });
-}
-
-// Mở kênh BroadcastChannel cho việc mở thử 2 tab trên cùng trình duyệt
-function initLocalBroadcast() {
-    try {
-        if (typeof BroadcastChannel === 'undefined') return;
-        if (roomNet.bc) roomNet.bc.close();
-        roomNet.bc = new BroadcastChannel(`au3d_room_${state.roomCode}_${state.roomSid}`);
-        roomNet.bc.onmessage = (ev) => {
-            const pkg = ev.data;
-            if (!pkg || !pkg.channel) return;
-            if (pkg.channel === 'host' && roomNet.onHostState) {
-                roomNet.onHostState(pkg.payload);
-            } else if ((pkg.channel === 'p1' || pkg.channel === 'p2' || pkg.channel === 'hello') && roomNet.onStudentMsg) {
-                roomNet.onStudentMsg(pkg.channel, pkg.payload);
-            }
+    function createPlayerRuntime(name = '', charId = 'mimi') {
+        return {
+            name,
+            charId,
+            ready: false,
+            isBot: false,
+            score: 0,
+            combo: 0,
+            maxCombo: 0,
+            wordIndex: 0,
+            typedCount: 0,
+            passCount: 1,
+            revealAnswer: false,
+            finished: false,
+            lastJudge: '',
+            lastJudgeTs: 0,
+            perfectCount: 0,
+            greatCount: 0,
+            goodCount: 0,
+            badCount: 0,
+            missCount: 0,
+            specialMove: 'none',
+            specialTimer: 0,
+            botNextActionAt: 0
         };
-    } catch (e) {}
-}
-
-// Kết nối Cloud MQTT qua WebSocket bảo mật (WSS) - hoạt động ngay trên Vercel/HTTPS không cần API key
-async function initMqttRealtime() {
-    const ok = await ensureMqttScript();
-    if (!ok) {
-        setNetStatusUI('⚠️ Không tải được thư viện kết nối mạng. Kiểm tra Internet!', false);
-        return false;
     }
 
-    return new Promise((resolve) => {
-        let settled = false;
-        const connectBroker = (idx) => {
-            if (idx >= roomNet.brokers.length) {
-                if (!settled) {
-                    settled = true;
-                    setNetStatusUI('⚠️ Mạng đang chặn WebSocket (Dùng nút Test 2 Người hoặc Solo)', false);
-                    resolve(false);
-                }
-                return;
+    const state = {
+        role: IS_STUDENT ? 'student' : 'host',
+        roomCode: INITIAL_ROOM,
+        roomSid: INITIAL_SID,
+        matchId: 0,
+        hostTab: 'qr', // qr | solo
+        phase: 'LOBBY', // LOBBY | SOLO_PLAY | MP_PLAY | SUMMARY
+        bpm: 110,
+        hintMode: 'show',
+        autoSpeak: true,
+        soundOn: true,
+        matchWordCount: 10,
+        packKey: 'food',
+        words: [...VOCAB_PACKS.food.words],
+        customAudioName: '',
+        barProgress: 0,
+        barStartTime: performance.now(),
+        beatPulse: 0,
+        soloChar: 'mimi',
+        solo: createPlayerRuntime('Người chơi', 'mimi'),
+        mp: {
+            words: [...VOCAB_PACKS.food.words.slice(0, 10)],
+            p1: createPlayerRuntime('Mimi', 'mimi'),
+            p2: createPlayerRuntime('Kaito', 'kaito')
+        },
+        student: {
+            slot: 'p1',
+            name: '',
+            charId: 'mimi',
+            joined: false,
+            acked: false,
+            lastMatchId: 0,
+            roomStatus: 'waiting',
+            runtime: createPlayerRuntime('', 'mimi')
+        }
+    };
+
+    // =========================================================================
+    // 2. KẾT NỐI ĐA KÊNH SIÊU NHANH CHO VERCEL (HTTPS/SSE PORT 443 + MQTT + BC)
+    // =========================================================================
+    const roomNet = {
+        ntfyTopic: `au3d_vn_${INITIAL_ROOM}_${INITIAL_SID}`,
+        mqttPrefix: `au3d_vn/room/${INITIAL_ROOM}_${INITIAL_SID}`,
+        ntfyES: null,
+        mqttClient: null,
+        bc: null,
+        ntfyReady: false,
+        mqttReady: false,
+        seenIds: new Set(),
+        onHostState: null,
+        onStudentMsg: null
+    };
+
+    function markNetStatus(text, ok) {
+        const h = document.getElementById('net-status-host');
+        const s = document.getElementById('net-status-stu');
+        if (h) {
+            h.textContent = text;
+            h.className = `text-[10px] font-bold mt-1.5 ${ok ? 'text-emerald-300' : 'text-amber-300'}`;
+        }
+        if (s) {
+            s.textContent = text;
+            s.className = `text-[11px] font-extrabold mt-1.5 ${ok ? 'text-emerald-300' : 'text-amber-300'}`;
+        }
+    }
+
+    function dispatchIncoming(envelope) {
+        if (!envelope || !envelope.ch || !envelope.payload) return;
+        if (envelope.id) {
+            if (roomNet.seenIds.has(envelope.id)) return;
+            roomNet.seenIds.add(envelope.id);
+            if (roomNet.seenIds.size > 400) {
+                const firstKey = roomNet.seenIds.values().next().value;
+                roomNet.seenIds.delete(firstKey);
             }
+        }
+        if (envelope.ch === 'host' && roomNet.onHostState) {
+            roomNet.onHostState(envelope.payload);
+        } else if ((envelope.ch === 'p1' || envelope.ch === 'p2' || envelope.ch === 'hello') && roomNet.onStudentMsg) {
+            roomNet.onStudentMsg(envelope.ch, envelope.payload);
+        }
+    }
 
-            const url = roomNet.brokers[idx];
-            setNetStatusUI(`🔄 Đang kết nối máy chủ phòng (${idx + 1}/${roomNet.brokers.length})...`, false);
+    function sendNet(ch, payload, retainMqtt = false) {
+        const envelope = {
+            id: `${state.role[0]}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+            ch,
+            payload
+        };
+        const raw = JSON.stringify(envelope);
 
+        // Kênh 1: BroadcastChannel (siêu tốc nếu mở 2 tab cùng máy tính)
+        if (roomNet.bc) {
+            try { roomNet.bc.postMessage(envelope); } catch (e) {}
+        }
+
+        // Kênh 2: HTTPS POST cổng 443 qua ntfy.sh (chạy mượt trên Vercel, 4G, Wi-Fi trường học)
+        try {
+            fetch(`https://ntfy.sh/${roomNet.ntfyTopic}`, {
+                method: 'POST',
+                body: raw
+            }).catch(() => {});
+        } catch (e) {}
+
+        // Kênh 3: Cloud MQTT WSS song song (tăng tốc độ đồng bộ tức thì)
+        if (roomNet.mqttClient && roomNet.mqttReady) {
             try {
-                if (roomNet.mqttClient) {
-                    try { roomNet.mqttClient.end(true); } catch (e) {}
+                roomNet.mqttClient.publish(`${roomNet.mqttPrefix}/${ch}`, raw, { qos: 0, retain: retainMqtt });
+            } catch (e) {}
+        }
+    }
+
+    function initRealtimeChannels() {
+        // 1. BroadcastChannel nội bộ cùng trình duyệt
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                roomNet.bc = new BroadcastChannel(`au3d_bc_${state.roomCode}_${state.roomSid}`);
+                roomNet.bc.onmessage = (ev) => dispatchIncoming(ev.data);
+            }
+        } catch (e) {}
+
+        // 2. Kênh chính: HTTPS EventSource (SSE) cổng 443 qua ntfy.sh (không bao giờ bị chặn cổng!)
+        try {
+            const es = new EventSource(`https://ntfy.sh/${roomNet.ntfyTopic}/sse?since=10m`);
+            roomNet.ntfyES = es;
+
+            es.onopen = () => {
+                roomNet.ntfyReady = true;
+                markNetStatus(
+                    state.role === 'host'
+                        ? '🟢 Phòng QR trực tuyến sẵn sàng! Quét mã để vào.'
+                        : '🟢 Đã kết nối phòng! Nhập tên và bấm Vào Sàn.',
+                    true
+                );
+                if (state.role === 'host') {
+                    hostSyncRoom();
+                } else {
+                    sendNet('hello', { type: 'hello', ts: Date.now() });
+                    if (state.student.joined) studentSendJoin();
                 }
-                const clientId = `au3d_${state.role}_${state.roomCode}_${Math.random().toString(16).slice(2, 8)}`;
-                const client = window.mqtt.connect(url, {
-                    clientId,
-                    clean: true,
-                    connectTimeout: 5500,
-                    reconnectPeriod: 3000,
-                    keepalive: 25
-                });
-                roomNet.mqttClient = client;
+            };
 
-                const failoverTimer = setTimeout(() => {
-                    if (!roomNet.connected && idx + 1 < roomNet.brokers.length) {
-                        try { client.end(true); } catch (e) {}
-                        connectBroker(idx + 1);
+            es.onmessage = (ev) => {
+                try {
+                    const outer = JSON.parse(ev.data);
+                    if (outer && outer.event === 'message' && outer.message) {
+                        const envelope = JSON.parse(outer.message);
+                        dispatchIncoming(envelope);
                     }
-                }, 6000);
+                } catch (e) {}
+            };
 
-                client.on('connect', () => {
-                    clearTimeout(failoverTimer);
-                    roomNet.mode = 'mqtt';
-                    roomNet.connected = true;
-                    const subTopic = state.role === 'host'
-                        ? `${roomNet.topicPrefix}/+`
-                        : `${roomNet.topicPrefix}/host`;
+            es.onerror = () => {
+                if (!roomNet.mqttReady && !roomNet.ntfyReady) {
+                    markNetStatus('🔄 Đang thử kênh dự phòng...', false);
+                }
+            };
+        } catch (e) {}
 
-                    client.subscribe(subTopic, { qos: 0 }, () => {
-                        setNetStatusUI(
-                            state.role === 'host'
-                                ? '🟢 Phòng QR trực tuyến sẵn sàng! Quét mã để vào.'
-                                : '🟢 Đã kết nối phòng! Nhập tên và vào sàn nhé.',
-                            true
-                        );
-                        if (state.role === 'host') {
-                            hostCreateOrSyncRoom();
-                        } else {
-                            publishNet('hello', { type: 'hello', ts: Date.now() }, false);
-                            if (state.student.joined) studentSendJoin();
+        // 3. Kênh song song: MQTT WSS (EMQX -> HiveMQ)
+        if (typeof window.mqtt !== 'undefined') {
+            const brokers = [
+                'wss://broker.emqx.io:8084/mqtt',
+                'wss://broker.hivemq.com:8884/mqtt'
+            ];
+            let bIdx = 0;
+
+            const tryMqtt = () => {
+                if (bIdx >= brokers.length) return;
+                try {
+                    const client = window.mqtt.connect(brokers[bIdx], {
+                        clientId: `au3d_${state.role}_${state.roomCode}_${Math.random().toString(16).slice(2, 7)}`,
+                        clean: true,
+                        connectTimeout: 5000,
+                        reconnectPeriod: 4000
+                    });
+                    roomNet.mqttClient = client;
+
+                    const fallbackT = setTimeout(() => {
+                        if (!roomNet.mqttReady && bIdx + 1 < brokers.length) {
+                            try { client.end(true); } catch (e) {}
+                            bIdx++;
+                            tryMqtt();
                         }
+                    }, 5500);
+
+                    client.on('connect', () => {
+                        clearTimeout(fallbackT);
+                        roomNet.mqttReady = true;
+                        const topicSub = state.role === 'host'
+                            ? `${roomNet.mqttPrefix}/+`
+                            : `${roomNet.mqttPrefix}/host`;
+                        client.subscribe(topicSub, { qos: 0 }, () => {
+                            markNetStatus(
+                                state.role === 'host'
+                                    ? '🟢 Phòng QR trực tuyến sẵn sàng! Quét mã để vào.'
+                                    : '🟢 Đã kết nối phòng! Nhập tên và bấm Vào Sàn.',
+                                true
+                            );
+                            if (state.role === 'host') hostSyncRoom();
+                            else {
+                                sendNet('hello', { type: 'hello', ts: Date.now() });
+                                if (state.student.joined) studentSendJoin();
+                            }
+                        });
                     });
 
-                    if (!settled) { settled = true; resolve(true); }
+                    client.on('message', (_topic, buf) => {
+                        try {
+                            dispatchIncoming(JSON.parse(buf.toString()));
+                        } catch (e) {}
+                    });
+                } catch (e) {}
+            };
+            tryMqtt();
+        }
+    }
+
+    // =========================================================================
+    // 3. HỆ THỐNG ÂM THANH AUDITION (TIẾNG "TÁCH!", NHẠC DANCE-POP & NẠP MP3)
+    // =========================================================================
+    class AuditionAudio {
+        constructor() {
+            this.ready = false;
+            this.bgmPlaying = false;
+            this.bgmTimer = null;
+            this.stepIdx = 0;
+            this.customEl = null;
+            this.customUrl = null;
+            this.audioCtx = null;
+            this.analyser = null;
+            this.freqData = null;
+            this.sourceConnected = false;
+
+            this.leadSynth = null;
+            this.bassSynth = null;
+            this.kickSynth = null;
+            this.hatSynth = null;
+            this.sfxSynth = null;
+            this.clickSynth = null;
+
+            this.melody = [
+                'E5', null, 'G5', 'A5', 'B5', null, 'A5', 'G5',
+                'E5', 'D5', 'E5', null, 'G5', null, 'E5', null,
+                'C5', null, 'E5', 'G5', 'A5', null, 'G5', 'E5',
+                'D5', 'E5', 'G5', null, 'B5', 'A5', 'G5', null
+            ];
+            this.bass = [
+                'A2', 'A2', 'A3', 'A2', 'F2', 'F2', 'F3', 'F2',
+                'C2', 'C2', 'C3', 'C2', 'G2', 'G2', 'G3', 'G2',
+                'A2', 'A2', 'A3', 'A2', 'F2', 'F2', 'F3', 'F2',
+                'D2', 'D2', 'D3', 'D2', 'E2', 'E2', 'E3', 'E2'
+            ];
+        }
+
+        async init() {
+            if (this.ready || typeof Tone === 'undefined') return;
+            try {
+                await Tone.start();
+                this.leadSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.14, sustain: 0.2, release: 0.18 }
+                }).toDestination();
+                this.leadSynth.volume.value = -13;
+
+                this.bassSynth = new Tone.MonoSynth({
+                    oscillator: { type: 'sawtooth' },
+                    filter: { Q: 2, type: 'lowpass', frequency: 650 },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.18, release: 0.1 }
+                }).toDestination();
+                this.bassSynth.volume.value = -12;
+
+                this.kickSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.04, octaves: 5,
+                    envelope: { attack: 0.002, decay: 0.22, sustain: 0.01, release: 0.16 }
+                }).toDestination();
+                this.kickSynth.volume.value = -9;
+
+                const hatFilter = new Tone.Filter(7200, 'highpass').toDestination();
+                this.hatSynth = new Tone.NoiseSynth({
+                    noise: { type: 'white' },
+                    envelope: { attack: 0.001, decay: 0.035, sustain: 0, release: 0.01 }
+                }).connect(hatFilter);
+                this.hatSynth.volume.value = -22;
+
+                this.sfxSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.005, decay: 0.12, sustain: 0.1, release: 0.18 }
+                }).toDestination();
+                this.sfxSynth.volume.value = -8;
+
+                // Tiếng "TÁCH!" cơ học sắc nét đặc trưng phím Space Audition
+                const clickFilter = new Tone.Filter(2400, 'bandpass').toDestination();
+                this.clickSynth = new Tone.NoiseSynth({
+                    noise: { type: 'white' },
+                    envelope: { attack: 0.001, decay: 0.025, sustain: 0, release: 0.01 }
+                }).connect(clickFilter);
+                this.clickSynth.volume.value = -2;
+
+                this.ready = true;
+            } catch (e) {}
+        }
+
+        loadCustomFile(file) {
+            if (this.customUrl) URL.revokeObjectURL(this.customUrl);
+            this.customUrl = URL.createObjectURL(file);
+            if (!this.customEl) {
+                this.customEl = new Audio();
+                this.customEl.loop = true;
+                this.customEl.crossOrigin = 'anonymous';
+            }
+            this.customEl.src = this.customUrl;
+            this.customEl.volume = 0.72;
+            state.customAudioName = file.name;
+        }
+
+        clearCustomFile() {
+            if (this.customEl) {
+                this.customEl.pause();
+                this.customEl.currentTime = 0;
+            }
+            if (this.customUrl) {
+                URL.revokeObjectURL(this.customUrl);
+                this.customUrl = null;
+            }
+            state.customAudioName = '';
+        }
+
+        setupAnalyser() {
+            if (!this.customEl || this.sourceConnected) return;
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                this.audioCtx = new AC();
+                const src = this.audioCtx.createMediaElementSource(this.customEl);
+                this.analyser = this.audioCtx.createAnalyser();
+                this.analyser.fftSize = 64;
+                src.connect(this.analyser);
+                this.analyser.connect(this.audioCtx.destination);
+                this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+                this.sourceConnected = true;
+            } catch (e) {}
+        }
+
+        getSpectrum() {
+            if (this.analyser && this.freqData && this.customEl && !this.customEl.paused) {
+                this.analyser.getByteFrequencyData(this.freqData);
+                return this.freqData;
+            }
+            return null;
+        }
+
+        scheduleBeat() {
+            if (!this.bgmPlaying || !this.ready || state.customAudioName) return;
+            if (state.soundOn) {
+                try {
+                    const idx = this.stepIdx % 32;
+                    const t = Tone.now() + 0.02;
+                    if (idx % 2 === 0) {
+                        this.kickSynth.triggerAttackRelease('C1', '16n', t);
+                        state.beatPulse = 1.0;
+                    }
+                    if (idx % 2 === 1) this.hatSynth.triggerAttackRelease('32n', t);
+                    this.bassSynth.triggerAttackRelease(this.bass[idx], '16n', t);
+                    if (this.melody[idx]) this.leadSynth.triggerAttackRelease(this.melody[idx], '16n', t);
+                } catch (e) {}
+            }
+            this.stepIdx++;
+            const stepMs = (60 / state.bpm / 4) * 1000;
+            this.bgmTimer = setTimeout(() => this.scheduleBeat(), stepMs);
+        }
+
+        async startMusic() {
+            await this.init();
+            this.stopMusic();
+            state.barStartTime = performance.now();
+            this.bgmPlaying = true;
+
+            if (state.customAudioName && this.customEl) {
+                this.setupAnalyser();
+                if (this.audioCtx && this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume().catch(() => {});
+                }
+                this.customEl.currentTime = 0;
+                if (state.soundOn) this.customEl.play().catch(() => {});
+            } else {
+                this.stepIdx = 0;
+                this.scheduleBeat();
+            }
+        }
+
+        stopMusic() {
+            this.bgmPlaying = false;
+            if (this.bgmTimer) {
+                clearTimeout(this.bgmTimer);
+                this.bgmTimer = null;
+            }
+            if (this.customEl) {
+                this.customEl.pause();
+            }
+        }
+
+        playSpaceClick() {
+            if (!state.soundOn || !this.ready) return;
+            try {
+                const now = Tone.now() + 0.005;
+                this.clickSynth.triggerAttackRelease('64n', now);
+                this.sfxSynth.triggerAttackRelease('E6', '64n', now);
+            } catch (e) {}
+        }
+
+        playKeyOk(step = 0) {
+            if (!state.soundOn || !this.ready) return;
+            try {
+                const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
+                this.sfxSynth.triggerAttackRelease(notes[step % notes.length], '32n', Tone.now() + 0.005);
+            } catch (e) {}
+        }
+
+        playKeyErr() {
+            if (!state.soundOn || !this.ready) return;
+            try {
+                this.sfxSynth.triggerAttackRelease('F#3', '16n', Tone.now() + 0.005);
+            } catch (e) {}
+        }
+
+        playJudge(grade) {
+            if (!state.soundOn || !this.ready) return;
+            try {
+                const now = Tone.now() + 0.01;
+                if (grade === 'PERFECT') {
+                    ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => this.sfxSynth.triggerAttackRelease(n, '16n', now + i * 0.045));
+                } else if (grade === 'GREAT') {
+                    ['E5', 'G5', 'B5'].forEach((n, i) => this.sfxSynth.triggerAttackRelease(n, '16n', now + i * 0.045));
+                } else if (grade === 'GOOD') {
+                    this.sfxSynth.triggerAttackRelease(['C5', 'G5'], '16n', now);
+                } else if (grade === 'BAD') {
+                    this.sfxSynth.triggerAttackRelease('D4', '16n', now);
+                } else {
+                    this.sfxSynth.triggerAttackRelease(['Eb3', 'C3'], '8n', now);
+                }
+            } catch (e) {}
+        }
+    }
+
+    const audio = new AuditionAudio();
+
+    function speakEnglishWord(word) {
+        if (!state.autoSpeak || !state.soundOn || !('speechSynthesis' in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(word.toLowerCase());
+            u.lang = 'en-US';
+            u.rate = 0.95;
+            window.speechSynthesis.speak(u);
+        } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. SÂN KHẤU 3D NEON & TẠO HÌNH NHÂN VẬT CHIBI ANIME 3D (GIỐNG ẢNH MẪU!)
+    // =========================================================================
+    let scene, renderer;
+    const stages = []; // Stage 0 (x=0: Solo/P1), Stage 1 (x=28: P2)
+    let lobbyP2Preview = null; // Nhân vật Kaito đứng cạnh Mimi trong Sảnh QR!
+    let isDragging = false;
+    let prevPtr = { x: 0, y: 0 };
+    let camYaw = 0;
+    let camPitch = 0.16;
+
+    // Vẽ khuôn mặt Chibi Anime độ phân giải cao (mắt nâu to long lanh + má hồng + miệng cười)
+    function createChibiFaceTexture(eyeHex = '#4a2511', blushHex = 'rgba(251, 113, 133, 0.55)', isBoy = false) {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+
+        // Nền da hồng hào mềm mịn
+        g.fillStyle = '#ffe5d4';
+        g.fillRect(0, 0, 512, 512);
+
+        // Vùng mặt chính nằm quanh u=0.5 (x=256)
+        const cx = 256;
+        const cy = 278;
+
+        // Má hồng phúng phính 2 bên
+        [cx - 72, cx + 72].forEach(bx => {
+            const rad = g.createRadialGradient(bx, cy + 36, 4, bx, cy + 36, 36);
+            rad.addColorStop(0, blushHex);
+            rad.addColorStop(1, 'rgba(255, 229, 212, 0)');
+            g.fillStyle = rad;
+            g.beginPath();
+            g.arc(bx, cy + 36, 36, 0, Math.PI * 2);
+            g.fill();
+        });
+
+        // Đôi mắt Chibi to tròn long lanh 2 chấm sáng (đúng phong cách ảnh mẫu!)
+        [-50, 50].forEach(dx => {
+            const ex = cx + dx;
+            const ey = cy - 6;
+
+            // Lòng trắng mắt
+            g.fillStyle = '#ffffff';
+            g.beginPath();
+            g.ellipse(ex, ey, 28, 33, 0, 0, Math.PI * 2);
+            g.fill();
+
+            // Tròng mắt nâu ấm gradient
+            const irisGrad = g.createLinearGradient(ex, ey - 28, ex, ey + 28);
+            irisGrad.addColorStop(0, '#1e0f07');
+            irisGrad.addColorStop(0.55, eyeHex);
+            irisGrad.addColorStop(1, '#d97706');
+            g.fillStyle = irisGrad;
+            g.beginPath();
+            g.ellipse(ex, ey + 2, 23, 27, 0, 0, Math.PI * 2);
+            g.fill();
+
+            // Con ngươi đậm giữa mắt
+            g.fillStyle = '#140905';
+            g.beginPath();
+            g.ellipse(ex, ey + 1, 12, 14, 0, 0, Math.PI * 2);
+            g.fill();
+
+            // Hai chấm sáng lung linh
+            g.fillStyle = '#ffffff';
+            g.beginPath();
+            g.arc(ex - 9, ey - 11, 8.5, 0, Math.PI * 2);
+            g.fill();
+            g.beginPath();
+            g.arc(ex + 9, ey + 11, 4.5, 0, Math.PI * 2);
+            g.fill();
+
+            // Hàng mi cong phía trên
+            g.strokeStyle = '#1f100a';
+            g.lineWidth = 6.5;
+            g.lineCap = 'round';
+            g.beginPath();
+            g.arc(ex, ey + 4, 29, Math.PI * 1.15, Math.PI * 1.85);
+            g.stroke();
+
+            // Lông mày
+            g.strokeStyle = isBoy ? '#1e1b18' : '#6b3e26';
+            g.lineWidth = isBoy ? 5.5 : 4.5;
+            g.beginPath();
+            g.arc(ex, ey - 20, 26, Math.PI * 1.25, Math.PI * 1.75);
+            g.stroke();
+        });
+
+        // Mũi nhỏ xinh
+        g.fillStyle = 'rgba(220, 140, 110, 0.55)';
+        g.beginPath();
+        g.arc(cx, cy + 25, 3.2, 0, Math.PI * 2);
+        g.fill();
+
+        // Miệng cười rạng rỡ
+        g.fillStyle = '#b91c1c';
+        g.beginPath();
+        if (isBoy) {
+            g.moveTo(cx - 22, cy + 44);
+            g.quadraticCurveTo(cx, cy + 42, cx + 22, cy + 44);
+            g.quadraticCurveTo(cx, cy + 78, cx - 22, cy + 44);
+        } else {
+            g.moveTo(cx - 17, cy + 46);
+            g.quadraticCurveTo(cx, cy + 44, cx + 17, cy + 46);
+            g.quadraticCurveTo(cx, cy + 70, cx - 17, cy + 46);
+        }
+        g.fill();
+
+        // Lưỡi hồng nhỏ bên trong
+        g.fillStyle = '#fb7185';
+        g.beginPath();
+        g.arc(cx, cy + 59, isBoy ? 11 : 8, 0, Math.PI, true);
+        g.fill();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+    }
+
+    const faceTexGirl = createChibiFaceTexture('#5c2d16', 'rgba(251, 113, 133, 0.58)', false);
+    const faceTexBoy = createChibiFaceTexture('#452110', 'rgba(251, 113, 133, 0.48)', true);
+
+    // Tạo lọn tóc uốn cong 3D mượt bằng TubeGeometry (Three.js r128)
+    function makeHairStrand(pointsArr, radius, mat) {
+        const curve = new THREE.CatmullRomCurve3(pointsArr.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+        const geo = new THREE.TubeGeometry(curve, 12, radius, 8, false);
+        return new THREE.Mesh(geo, mat);
+    }
+
+    // Tạo nhân vật Chibi Anime 3D đầy đủ khớp xương (Mimi áo vàng búi tóc, Kaito áo cam tóc xù, Hana, Leo)
+    function buildChibiHuman3D(charId) {
+        const root = new THREE.Group();
+        const hips = new THREE.Group();
+        hips.position.y = 0.72;
+        root.add(hips);
+
+        const isGirl = (charId === 'mimi' || charId === 'hana');
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe5d4, roughness: 0.52 });
+
+        // Bảng màu chi tiết theo đúng 2 nhân vật ảnh mẫu + 2 bạn đồng hành
+        const styles = {
+            mimi:  { jacket: 0xf7c552, inner: 0xf1f5f9, bottom: 0x334155, shoe: 0x8b4513, sock: 0xffffff, hair: 0x7c4324, tie: 0x14b8a6, bag: 0xf5ebe0, isSkirt: true,  isPuffer: true  },
+            kaito: { jacket: 0xe6841c, inner: 0xffffff, bottom: 0x2b5b84, shoe: 0x7c3f1d, sock: 0x94a3b8, hair: 0x1e1e24, tie: 0x38bdf8, bag: null,     isSkirt: false, isPuffer: false },
+            hana:  { jacket: 0x34d399, inner: 0xffffff, bottom: 0xf472b6, shoe: 0xffffff, sock: 0xffffff, hair: 0x4c1d95, tie: 0xfacc15, bag: 0xfce7f3, isSkirt: true,  isPuffer: false },
+            leo:   { jacket: 0x2563eb, inner: 0xffffff, bottom: 0x1e293b, shoe: 0xef4444, sock: 0xffffff, hair: 0x1e293b, tie: 0xfacc15, bag: null,     isSkirt: false, isPuffer: false }
+        };
+        const st = styles[charId] || styles.mimi;
+
+        const jacketMat = new THREE.MeshStandardMaterial({ color: st.jacket, roughness: 0.55 });
+        const innerMat  = new THREE.MeshStandardMaterial({ color: st.inner,  roughness: 0.65 });
+        const bottomMat = new THREE.MeshStandardMaterial({ color: st.bottom, roughness: 0.65 });
+        const shoeMat   = new THREE.MeshStandardMaterial({ color: st.shoe,   roughness: 0.48 });
+        const sockMat   = new THREE.MeshStandardMaterial({ color: st.sock,   roughness: 0.7 });
+        const hairMat   = new THREE.MeshStandardMaterial({ color: st.hair,   roughness: 0.42 });
+        const whiteMat  = new THREE.MeshStandardMaterial({ color: 0xffffff,  roughness: 0.5 });
+
+        // --- THÂN TRÊN (TORSO) ---
+        const torso = new THREE.Group();
+        hips.add(torso);
+
+        if (st.isPuffer) {
+            // Áo khoác phao vàng có ngấn bông mềm mại + khóa kéo bạc (Mimi)
+            [0.14, 0.30, 0.46].forEach((py, i) => {
+                const puff = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.24 - i * 0.012, 0.255 - i * 0.012, 0.165, 16),
+                    jacketMat
+                );
+                puff.position.y = py;
+                puff.castShadow = true;
+                torso.add(puff);
+            });
+            // Khóa kéo bạc ở giữa áo
+            const zip = new THREE.Mesh(
+                new THREE.BoxGeometry(0.025, 0.44, 0.04),
+                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7, roughness: 0.25 })
+            );
+            zip.position.set(0, 0.31, 0.23);
+            torso.add(zip);
+        } else {
+            // Áo khoác mở khóa lộ áo thun trắng bên trong (Kaito, Hana, Leo)
+            const tee = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.50, 14), innerMat);
+            tee.position.y = 0.29;
+            tee.castShadow = true;
+            torso.add(tee);
+
+            [-0.14, 0.14].forEach(sideX => {
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.50, 0.34), jacketMat);
+                panel.position.set(sideX, 0.29, -0.01);
+                panel.castShadow = true;
+                torso.add(panel);
+            });
+            const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.50, 0.18), jacketMat);
+            backPanel.position.set(0, 0.29, -0.14);
+            torso.add(backPanel);
+        }
+
+        // Cổ áo mũ trùm (Hoodie collar)
+        const hoodCollar = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.085, 10, 18), jacketMat);
+        hoodCollar.rotation.x = Math.PI / 2 + 0.15;
+        hoodCollar.position.set(0, 0.55, -0.03);
+        torso.add(hoodCollar);
+
+        // Ba lô kem đeo sau lưng (Mimi / Hana)
+        let backpack = null;
+        if (st.bag) {
+            backpack = new THREE.Group();
+            const bagMat = new THREE.MeshStandardMaterial({ color: st.bag, roughness: 0.65 });
+            const bagBody = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), bagMat);
+            bagBody.scale.set(1.05, 1.15, 0.65);
+            bagBody.position.set(0, 0.27, -0.28);
+            bagBody.castShadow = true;
+            backpack.add(bagBody);
+            // Quai đeo nâu trên vai
+            const strapMat = new THREE.MeshStandardMaterial({ color: 0x7c4a2d, roughness: 0.65 });
+            [-0.16, 0.16].forEach(sx => {
+                const strap = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.026, 8, 14), strapMat);
+                strap.rotation.y = Math.PI / 2;
+                strap.position.set(sx, 0.40, -0.04);
+                backpack.add(strap);
+            });
+            torso.add(backpack);
+        }
+
+        // Cổ nhỏ
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.14, 10), skinMat);
+        neck.position.y = 0.60;
+        torso.add(neck);
+
+        // --- ĐẦU CHIBI TO TRÒN ĐÁNG YÊU (HEAD) ---
+        const head = new THREE.Group();
+        head.position.set(0, 1.08, 0.02);
+        torso.add(head);
+
+        const faceMat = new THREE.MeshStandardMaterial({
+            map: isGirl ? faceTexGirl : faceTexBoy,
+            roughness: 0.45
+        });
+        const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.49, 24, 20), faceMat);
+        headSphere.rotation.y = -Math.PI / 2; // Xoay để mặt hướng thẳng về +Z
+        headSphere.scale.set(1.05, 0.96, 1.0);
+        headSphere.castShadow = true;
+        head.add(headSphere);
+
+        // Hai tai nhỏ xinh hai bên
+        [-0.48, 0.48].forEach(ex => {
+            const ear = new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 8), skinMat);
+            ear.scale.set(0.6, 1.05, 0.8);
+            ear.position.set(ex, -0.06, -0.02);
+            head.add(ear);
+        });
+
+        // --- KIỂU TÓC 3D CHI TIẾT THEO TỪNG NHÂN VẬT ---
+        const hairGroup = new THREE.Group();
+        head.add(hairGroup);
+
+        // Mũ tóc nền ôm tròn phía trên & sau đầu
+        const hairDome = new THREE.Mesh(
+            new THREE.SphereGeometry(0.515, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.66),
+            hairMat
+        );
+        hairDome.rotation.x = -0.22;
+        hairDome.position.set(0, 0.04, -0.04);
+        hairDome.castShadow = true;
+        hairGroup.add(hairDome);
+
+        const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 14), hairMat);
+        hairBack.position.set(0, -0.04, -0.14);
+        hairGroup.add(hairBack);
+
+        let hairAccent = null;
+
+        if (charId === 'mimi') {
+            // Búi tóc lệch trên đỉnh đầu + dây buộc xanh ngọc giống hệt bé gái ảnh mẫu!
+            hairAccent = new THREE.Group();
+            hairAccent.position.set(-0.26, 0.50, -0.06);
+            const bun = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12), hairMat);
+            bun.scale.set(1.12, 0.92, 1.0);
+            bun.castShadow = true;
+            hairAccent.add(bun);
+
+            const tie = new THREE.Mesh(
+                new THREE.TorusGeometry(0.145, 0.036, 8, 16),
+                new THREE.MeshStandardMaterial({ color: st.tie, roughness: 0.4 })
+            );
+            tie.rotation.x = Math.PI / 2;
+            tie.position.set(0.03, -0.12, 0.01);
+            hairAccent.add(tie);
+            hairGroup.add(hairAccent);
+
+            // Mái rẽ uốn cong mềm mại + 2 lọn tóc mai dài 2 bên má
+            hairGroup.add(makeHairStrand([[0.05, 0.42, 0.34], [-0.18, 0.30, 0.48], [-0.36, 0.04, 0.44], [-0.42, -0.26, 0.25]], 0.062, hairMat));
+            hairGroup.add(makeHairStrand([[0.02, 0.42, 0.36], [0.22, 0.28, 0.47], [0.38, 0.02, 0.42], [0.43, -0.24, 0.24]], 0.062, hairMat));
+            hairGroup.add(makeHairStrand([[-0.08, 0.44, 0.40], [-0.02, 0.28, 0.50], [0.06, 0.14, 0.49]], 0.045, hairMat));
+            // Hai đuôi tóc nhỏ uốn ra hai bên cổ
+            hairGroup.add(makeHairStrand([[-0.38, -0.18, -0.08], [-0.52, -0.35, 0.06], [-0.56, -0.46, 0.18]], 0.065, hairMat));
+            hairGroup.add(makeHairStrand([[0.38, -0.18, -0.08], [0.50, -0.34, 0.06], [0.54, -0.44, 0.16]], 0.060, hairMat));
+        } else if (charId === 'kaito') {
+            // Tóc đen đánh xù nhiều lớp giống hệt bé trai ảnh mẫu!
+            const spikes = [
+                { p: [0, 0.42, 0.38], r: [0.6, 0, 0], s: [0.11, 0.24, 0.10] },
+                { p: [-0.20, 0.36, 0.42], r: [0.5, 0.2, 0.35], s: [0.11, 0.26, 0.10] },
+                { p: [0.20, 0.36, 0.42], r: [0.5, -0.2, -0.35], s: [0.11, 0.26, 0.10] },
+                { p: [-0.38, 0.22, 0.30], r: [0.2, 0.3, 0.8], s: [0.12, 0.28, 0.11] },
+                { p: [0.38, 0.22, 0.30], r: [0.2, -0.3, -0.8], s: [0.12, 0.28, 0.11] },
+                { p: [-0.34, 0.44, 0.05], r: [-0.1, 0, 0.9], s: [0.13, 0.30, 0.13] },
+                { p: [0.34, 0.44, 0.05], r: [-0.1, 0, -0.9], s: [0.13, 0.30, 0.13] },
+                { p: [0, 0.56, 0.02], r: [-0.25, 0, 0.15], s: [0.14, 0.28, 0.14] }
+            ];
+            spikes.forEach(sp => {
+                const cone = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 8), hairMat);
+                cone.position.set(sp.p[0], sp.p[1], sp.p[2]);
+                cone.rotation.set(sp.r[0], sp.r[1], sp.r[2]);
+                cone.scale.set(sp.s[0], sp.s[1], sp.s[2]);
+                hairGroup.add(cone);
+            });
+        } else if (charId === 'hana') {
+            // Tóc búi đôi cực dễ thương cột nơ vàng
+            hairAccent = new THREE.Group();
+            [-0.36, 0.36].forEach(bx => {
+                const bun = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), hairMat);
+                bun.position.set(bx, 0.44, -0.05);
+                hairAccent.add(bun);
+                const tie = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.12, 0.032, 8, 14),
+                    new THREE.MeshStandardMaterial({ color: st.tie })
+                );
+                tie.rotation.x = Math.PI / 2;
+                tie.position.set(bx * 0.9, 0.34, -0.05);
+                hairAccent.add(tie);
+            });
+            hairGroup.add(hairAccent);
+            hairGroup.add(makeHairStrand([[-0.22, 0.38, 0.42], [-0.34, 0.10, 0.44], [-0.36, -0.22, 0.28]], 0.055, hairMat));
+            hairGroup.add(makeHairStrand([[0.22, 0.38, 0.42], [0.34, 0.10, 0.44], [0.36, -0.22, 0.28]], 0.055, hairMat));
+        } else {
+            // Leo: tóc chải lệch thể thao + băng đô năng động
+            const band = new THREE.Mesh(
+                new THREE.TorusGeometry(0.49, 0.042, 8, 22),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.3 })
+            );
+            band.rotation.x = Math.PI / 2 - 0.12;
+            band.position.set(0, 0.24, 0.02);
+            hairGroup.add(band);
+            hairGroup.add(makeHairStrand([[-0.24, 0.44, 0.30], [0.05, 0.48, 0.42], [0.32, 0.34, 0.40]], 0.075, hairMat));
+        }
+
+        // --- VÁY XẾP LY HOẶC QUẦN ---
+        if (st.isSkirt) {
+            const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.26, 16), bottomMat);
+            skirt.position.y = -0.04;
+            skirt.castShadow = true;
+            hips.add(skirt);
+        } else {
+            const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.22, 0.16, 12), bottomMat);
+            pelvis.position.y = 0.0;
+            hips.add(pelvis);
+        }
+
+        // --- CÁNH TAY CÓ KHỚP KHUỶU ---
+        function makeArm(side) {
+            const shoulder = new THREE.Group();
+            shoulder.position.set(side * 0.29, 0.48, 0);
+            torso.add(shoulder);
+
+            const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.078, 0.26, 10), jacketMat);
+            upper.position.y = -0.12;
+            upper.castShadow = true;
+            shoulder.add(upper);
+
+            const forearm = new THREE.Group();
+            forearm.position.y = -0.24;
+            shoulder.add(forearm);
+
+            const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.070, 0.22, 10), jacketMat);
+            sleeve.position.y = -0.10;
+            forearm.add(sleeve);
+
+            const hand = new THREE.Mesh(new THREE.SphereGeometry(0.078, 10, 8), skinMat);
+            hand.position.y = -0.23;
+            forearm.add(hand);
+
+            return { shoulder, forearm };
+        }
+        const leftArm = makeArm(-1);
+        const rightArm = makeArm(1);
+
+        // --- CHÂN CÓ KHỚP GỐI + TẤT / XẮN GẤU + GIÀY CHI TIẾT ---
+        function makeLeg(side) {
+            const leg = new THREE.Group();
+            leg.position.set(side * 0.13, -0.06, 0);
+            hips.add(leg);
+
+            const thighMat = st.isSkirt ? skinMat : bottomMat;
+            const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.30, 10), thighMat);
+            thigh.position.y = -0.15;
+            thigh.castShadow = true;
+            leg.add(thigh);
+
+            const shin = new THREE.Group();
+            shin.position.y = -0.30;
+            leg.add(shin);
+
+            if (st.isSkirt) {
+                const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.072, 0.14, 10), skinMat);
+                calf.position.y = -0.06;
+                shin.add(calf);
+                // Tất trắng cổ gập
+                const sockCuff = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.025, 8, 14), sockMat);
+                sockCuff.rotation.x = Math.PI / 2;
+                sockCuff.position.y = -0.13;
+                shin.add(sockCuff);
+                const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.072, 0.14, 10), sockMat);
+                sock.position.y = -0.20;
+                shin.add(sock);
+            } else {
+                const pants = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.082, 0.22, 10), bottomMat);
+                pants.position.y = -0.10;
+                shin.add(pants);
+                // Xắn gấu quần jean xanh nhạt (Kaito)
+                const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.086, 0.024, 8, 14), sockMat);
+                cuff.rotation.x = Math.PI / 2;
+                cuff.position.y = -0.22;
+                shin.add(cuff);
+            }
+
+            // Giày búp bê nâu / Sneaker đế trắng
+            const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), shoeMat);
+            shoe.scale.set(0.95, 0.65, 1.48);
+            shoe.position.set(0, -0.31, 0.06);
+            shoe.castShadow = true;
+            shin.add(shoe);
+
+            const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.115, 0.04, 12), whiteMat);
+            sole.scale.set(0.95, 1, 1.42);
+            sole.position.set(0, -0.36, 0.06);
+            shin.add(sole);
+
+            return { leg, shin };
+        }
+        const leftLeg = makeLeg(-1);
+        const rightLeg = makeLeg(1);
+
+        return {
+            root, hips, torso, head, hairAccent, backpack,
+            leftArm, rightArm, leftLeg, rightLeg
+        };
+    }
+
+    // Tạo texture ngôi sao phát sáng trên sàn nhảy
+    function makeStarFloorTex(ringHex = '#38bdf8', starHex = '#facc15') {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        const bg = g.createRadialGradient(256, 256, 20, 256, 256, 252);
+        bg.addColorStop(0, '#3b0764');
+        bg.addColorStop(0.6, '#1e1b4b');
+        bg.addColorStop(1, '#09051a');
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 512, 512);
+
+        g.strokeStyle = ringHex;
+        g.lineWidth = 10;
+        g.beginPath(); g.arc(256, 256, 232, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = '#e879f9';
+        g.lineWidth = 5;
+        g.beginPath(); g.arc(256, 256, 198, 0, Math.PI * 2); g.stroke();
+
+        // Vẽ ngôi sao 5 cánh rực rỡ
+        g.save();
+        g.translate(256, 256);
+        g.beginPath();
+        for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 155 : 68;
+            const ang = (i * Math.PI) / 5 - Math.PI / 2;
+            if (i === 0) g.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
+            else g.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+        }
+        g.closePath();
+        g.fillStyle = 'rgba(250, 204, 21, 0.18)';
+        g.fill();
+        g.strokeStyle = starHex;
+        g.lineWidth = 9;
+        g.stroke();
+        g.restore();
+
+        return new THREE.CanvasTexture(c);
+    }
+
+    // Tạo 1 sân khấu Audition 3D tại vị trí centerX (Stage 0 = 0, Stage 1 = 28)
+    function createStageUnit(centerX, accentHex, ringHex) {
+        const group = new THREE.Group();
+        group.position.x = centerX;
+        scene.add(group);
+
+        // Sàn nhảy tròn ngôi sao phát sáng
+        const floor = new THREE.Mesh(
+            new THREE.CylinderGeometry(3.5, 3.85, 0.34, 36),
+            new THREE.MeshStandardMaterial({ map: makeStarFloorTex(ringHex, '#facc15'), roughness: 0.25, metalness: 0.35 })
+        );
+        floor.position.y = -0.17;
+        floor.receiveShadow = true;
+        group.add(floor);
+
+        // Vòng đèn Neon viền sàn
+        const neonRing = new THREE.Mesh(
+            new THREE.TorusGeometry(3.65, 0.08, 10, 48),
+            new THREE.MeshBasicMaterial({ color: accentHex })
+        );
+        neonRing.rotation.x = Math.PI / 2;
+        neonRing.position.y = 0.03;
+        group.add(neonRing);
+
+        // Tường sóng nhạc Equalizer 3D phía sau
+        const eqBars = [];
+        const eqCount = 15;
+        for (let i = 0; i < eqCount; i++) {
+            const ratio = i / (eqCount - 1);
+            const col = new THREE.Color().setHSL(0.55 + ratio * 0.35, 0.95, 0.6);
+            const bar = new THREE.Mesh(
+                new THREE.BoxGeometry(0.38, 1, 0.26),
+                new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.7 })
+            );
+            const angle = (ratio - 0.5) * 1.45;
+            bar.position.set(Math.sin(angle) * 5.6, 0.5, -Math.cos(angle) * 5.2);
+            bar.lookAt(0, 0.5, 0);
+            group.add(bar);
+            eqBars.push(bar);
+        }
+
+        // Phố đêm Neon phía xa
+        const bldgMat = new THREE.MeshStandardMaterial({ color: 0x161233, roughness: 0.8 });
+        for (let i = -3; i <= 3; i++) {
+            const h = 4 + (Math.abs(i * 3 + 2) % 5) * 1.4;
+            const b = new THREE.Mesh(new THREE.BoxGeometry(1.7, h, 1.5), bldgMat);
+            b.position.set(i * 2.5, h / 2 - 0.5, -8.5 - (Math.abs(i) % 2) * 1.5);
+            group.add(b);
+        }
+
+        // 2 Đèn sân khấu quét sáng
+        const spotMat = new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.11, side: THREE.DoubleSide });
+        const beams = [-2.8, 2.8].map(bx => {
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(1.4, 8, 16, 1, true), spotMat);
+            cone.position.set(bx, 4.2, -1.5);
+            group.add(cone);
+            return cone;
+        });
+
+        const cam = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+        cam.position.set(centerX, 2.45, 6.2);
+
+        return {
+            centerX,
+            group,
+            cam,
+            neonRing,
+            eqBars,
+            beams,
+            dancer: null,
+            charId: '',
+            bursts: []
+        };
+    }
+
+    function setStageCharacter(stageIdx, charId) {
+        const st = stages[stageIdx];
+        if (!st || st.charId === charId) return;
+        if (st.dancer) st.group.remove(st.dancer.root);
+        st.dancer = buildChibiHuman3D(charId);
+        st.dancer.root.position.set(0, 0, 0);
+        st.group.add(st.dancer.root);
+        st.charId = charId;
+
+        // Cập nhật luôn bản xem trước P2 trên Sảnh QR
+        if (stageIdx === 1 && stages[0]) {
+            if (lobbyP2Preview) stages[0].group.remove(lobbyP2Preview.root);
+            lobbyP2Preview = buildChibiHuman3D(charId);
+            lobbyP2Preview.root.position.set(1.15, 0, 0);
+            stages[0].group.add(lobbyP2Preview.root);
+        }
+    }
+
+    function spawnStageBurst(stageIdx, colorHex = 0xfacc15, count = 16) {
+        const st = stages[stageIdx];
+        if (!st) return;
+        const geo = new THREE.OctahedronGeometry(0.11, 0);
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+        for (let i = 0; i < count; i++) {
+            const m = new THREE.Mesh(geo, mat);
+            m.position.set(0, 1.35, 0);
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 1.6 + Math.random() * 2.8;
+            st.group.add(m);
+            st.bursts.push({
+                mesh: m,
+                vx: Math.cos(ang) * spd,
+                vy: 1.8 + Math.random() * 2.6,
+                vz: Math.sin(ang) * spd,
+                life: 0.75
+            });
+        }
+    }
+
+    function initThreeHost() {
+        const wrap = document.getElementById('stage-canvas-wrap');
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0b0520);
+        scene.fog = new THREE.FogExp2(0x0b0520, 0.025);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        wrap.appendChild(renderer.domElement);
+
+        // Ánh sáng sân khấu lung linh tôn khuôn mặt Chibi 3D
+        const hemi = new THREE.HemisphereLight(0xfef9ff, 0x3b0764, 0.95);
+        scene.add(hemi);
+
+        [0, 28].forEach(cx => {
+            const keyLight = new THREE.DirectionalLight(0xfff7ed, 0.9);
+            keyLight.position.set(cx + 3, 7, 6);
+            keyLight.target.position.set(cx, 1, 0);
+            scene.add(keyLight);
+            scene.add(keyLight.target);
+
+            const rimLight = new THREE.PointLight(cx === 0 ? 0x38bdf8 : 0xfb923c, 1.3, 18);
+            rimLight.position.set(cx - 2.8, 3.8, -2.2);
+            scene.add(rimLight);
+        });
+
+        stages.push(createStageUnit(0, 0x38bdf8, '#38bdf8'));
+        stages.push(createStageUnit(28, 0xfb923c, '#fb923c'));
+
+        setStageCharacter(0, 'mimi');
+        setStageCharacter(1, 'kaito');
+
+        // Xoay camera 360 độ bằng chuột / cảm ứng
+        const dom = renderer.domElement;
+        dom.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            prevPtr = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - prevPtr.x;
+            const dy = e.clientY - prevPtr.y;
+            prevPtr = { x: e.clientX, y: e.clientY };
+            camYaw -= dx * 0.008;
+            camPitch = Math.max(-0.08, Math.min(0.6, camPitch + dy * 0.005));
+        });
+        window.addEventListener('pointerup', () => { isDragging = false; });
+
+        window.addEventListener('resize', () => {
+            if (!renderer) return;
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            resizeConfetti();
+        });
+    }
+
+    // Hoạt ảnh vũ đạo Audition mượt mà cho từng nhân vật Chibi 3D
+    function animateDancer(dancer, dt, tSec, runtime, phaseOffset = 0) {
+        if (!dancer) return;
+        const beatFreq = (state.bpm / 60) * Math.PI;
+        const ph = tSec * beatFreq + phaseOffset;
+        const isDancing = (state.phase === 'SOLO_PLAY' || state.phase === 'MP_PLAY');
+
+        // Xử lý chiêu đặc biệt (PERFECT -> xoay bung sao, GREAT/GOOD -> nhảy cao, MISS -> vấp)
+        if (runtime && runtime.specialTimer > 0) {
+            runtime.specialTimer = Math.max(0, runtime.specialTimer - dt);
+            const p = runtime.specialTimer;
+            if (runtime.specialMove === 'spin') {
+                dancer.root.rotation.y += dt * 11;
+                dancer.hips.position.y = 0.72 + Math.sin(p * Math.PI) * 0.65;
+                dancer.leftArm.shoulder.rotation.z = -2.4;
+                dancer.rightArm.shoulder.rotation.z = 2.4;
+                dancer.leftLeg.leg.rotation.x = -0.35;
+                dancer.rightLeg.leg.rotation.x = 0.35;
+                return;
+            } else if (runtime.specialMove === 'jump') {
+                dancer.root.rotation.y *= 0.85;
+                dancer.hips.position.y = 0.72 + Math.sin(p * Math.PI) * 0.52;
+                dancer.leftArm.shoulder.rotation.z = -2.0;
+                dancer.rightArm.shoulder.rotation.z = 2.0;
+                return;
+            } else if (runtime.specialMove === 'stumble') {
+                dancer.root.rotation.y *= 0.85;
+                dancer.torso.rotation.x = 0.32;
+                dancer.head.rotation.z = Math.sin(tSec * 26) * 0.25;
+                dancer.hips.position.y = 0.66;
+                return;
+            }
+        }
+
+        // Trả xoay về chính diện mượt mà
+        dancer.root.rotation.y += (0 - dancer.root.rotation.y) * Math.min(1, dt * 8);
+
+        if (isDancing) {
+            // 4 tổ hợp vũ đạo Audition luân phiên theo nhịp BPM + nén nảy (Squash & Stretch)
+            const routine = Math.floor(tSec / 4) % 4;
+            const bounce = Math.abs(Math.sin(ph)) * 0.22;
+            const sway = Math.sin(ph * 0.5);
+
+            dancer.hips.position.y = 0.72 + bounce;
+            dancer.hips.position.x = sway * 0.16;
+            dancer.root.scale.set(1 + (0.22 - bounce) * 0.28, 1 - (0.22 - bounce) * 0.22, 1 + (0.22 - bounce) * 0.28);
+
+            dancer.torso.rotation.z = sway * 0.14;
+            dancer.torso.rotation.x = 0.05 + Math.abs(Math.sin(ph)) * 0.06;
+            dancer.head.rotation.z = -sway * 0.14;
+            dancer.head.rotation.x = Math.sin(ph * 2) * 0.07;
+
+            if (routine === 0) {
+                dancer.leftArm.shoulder.rotation.z = -0.5 - Math.abs(Math.sin(ph)) * 0.9;
+                dancer.rightArm.shoulder.rotation.z = 0.5 + Math.abs(Math.cos(ph)) * 0.9;
+                dancer.leftArm.shoulder.rotation.x = Math.sin(ph) * 0.7;
+                dancer.rightArm.shoulder.rotation.x = -Math.sin(ph) * 0.7;
+            } else if (routine === 1) {
+                dancer.leftArm.shoulder.rotation.z = -1.6 + Math.sin(ph) * 0.5;
+                dancer.rightArm.shoulder.rotation.z = 1.6 + Math.sin(ph) * 0.5;
+                dancer.leftArm.shoulder.rotation.x = 0.2;
+                dancer.rightArm.shoulder.rotation.x = 0.2;
+            } else if (routine === 2) {
+                dancer.leftArm.shoulder.rotation.x = -1.1 + Math.sin(ph) * 0.8;
+                dancer.rightArm.shoulder.rotation.x = -1.1 - Math.sin(ph) * 0.8;
+                dancer.leftArm.shoulder.rotation.z = -0.45;
+                dancer.rightArm.shoulder.rotation.z = 0.45;
+            } else {
+                dancer.leftArm.shoulder.rotation.z = -1.1;
+                dancer.rightArm.shoulder.rotation.z = 1.1;
+                dancer.leftArm.forearm.rotation.x = -0.8 + Math.sin(ph * 2) * 0.4;
+                dancer.rightArm.forearm.rotation.x = -0.8 - Math.sin(ph * 2) * 0.4;
+            }
+
+            dancer.leftLeg.leg.rotation.x = Math.sin(ph) * 0.48;
+            dancer.rightLeg.leg.rotation.x = -Math.sin(ph) * 0.48;
+            dancer.leftLeg.shin.rotation.x = Math.max(0, -Math.sin(ph) * 0.55);
+            dancer.rightLeg.shin.rotation.x = Math.max(0, Math.sin(ph) * 0.55);
+        } else {
+            // Nhún chờ vui vẻ ở Sảnh
+            const idleB = Math.abs(Math.sin(tSec * 2.8 + phaseOffset)) * 0.08;
+            dancer.hips.position.y = 0.72 + idleB;
+            dancer.hips.position.x = 0;
+            dancer.root.scale.set(1, 1, 1);
+            dancer.torso.rotation.set(0, 0, Math.sin(tSec * 1.4 + phaseOffset) * 0.06);
+            dancer.head.rotation.set(0, Math.sin(tSec * 1.1 + phaseOffset) * 0.14, Math.sin(tSec * 1.8 + phaseOffset) * 0.07);
+            dancer.leftArm.shoulder.rotation.set(0, 0, -0.32 - idleB * 1.5);
+            dancer.rightArm.shoulder.rotation.set(0, 0, 0.32 + idleB * 1.5);
+            dancer.leftArm.forearm.rotation.x = -0.25;
+            dancer.rightArm.forearm.rotation.x = -0.25;
+            dancer.leftLeg.leg.rotation.x = 0;
+            dancer.rightLeg.leg.rotation.x = 0;
+            dancer.leftLeg.shin.rotation.x = 0;
+            dancer.rightLeg.shin.rotation.x = 0;
+        }
+
+        if (dancer.hairAccent) {
+            dancer.hairAccent.rotation.z = Math.sin(ph * 1.2) * 0.08;
+        }
+    }
+
+    // =========================================================================
+    // 5. LOGIC TỪ VỰNG, GIỚI HẠN 3 LƯỢT CHẠY & CHẤM ĐIỂM AUDITION
+    // =========================================================================
+    function getNormalizedWord(wordStr) {
+        return String(wordStr || '').toUpperCase().replace(/[^A-Z]/g, '');
+    }
+
+    function renderPassDots(textEl, dotsWrap, passCount) {
+        if (textEl) {
+            textEl.textContent = `Lượt ${passCount}/${MAX_PASSES}`;
+            textEl.className = `text-[10px] sm:text-[11px] font-black ${passCount >= MAX_PASSES ? 'text-rose-400 animate-pulse' : 'text-cyan-200'}`;
+        }
+        if (dotsWrap) {
+            const dots = dotsWrap.querySelectorAll('.pass-dot');
+            dots.forEach((d, i) => {
+                d.classList.remove('used', 'danger');
+                if (i < passCount - 1) d.classList.add('used');
+                else if (passCount === MAX_PASSES && i === MAX_PASSES - 1) d.classList.add('danger');
+            });
+        }
+    }
+
+    function renderLetterOrbs(container, item, runtime, small = false) {
+        if (!container || !item) return;
+        container.innerHTML = '';
+        const raw = item.word.toUpperCase();
+        let letterIdx = 0;
+
+        for (let i = 0; i < raw.length; i++) {
+            const ch = raw[i];
+            if (ch === ' ') {
+                const gap = document.createElement('div');
+                gap.className = 'word-gap';
+                container.appendChild(gap);
+                continue;
+            }
+            if (!/[A-Z]/.test(ch)) continue;
+
+            const orb = document.createElement('div');
+            orb.className = `letter-orb ${small ? '!w-7 !h-7 !text-xs' : ''}`;
+
+            if (runtime.revealAnswer) {
+                orb.classList.add('reveal');
+                orb.textContent = ch;
+            } else if (letterIdx < runtime.typedCount) {
+                orb.classList.add('done');
+                orb.textContent = ch;
+            } else if (letterIdx === runtime.typedCount) {
+                orb.classList.add('active');
+                orb.textContent = state.hintMode === 'show' ? ch : '?';
+            } else {
+                orb.textContent = state.hintMode === 'show' ? ch : '•';
+            }
+
+            container.appendChild(orb);
+            letterIdx++;
+        }
+    }
+
+    function showJudgeIn(boxEl, wordEl, subEl, grade, combo) {
+        if (!boxEl || !wordEl) return;
+        const map = {
+            PERFECT: { text: 'PERFECT!', cls: 'judge-perfect', sub: combo > 1 ? `🔥 ${combo} COMBO!` : 'XUẤT SẮC ✨' },
+            GREAT:   { text: 'GREAT!',   cls: 'judge-great',   sub: combo > 1 ? `⚡ ${combo} COMBO!` : 'TUYỆT VỜI!' },
+            GOOD:    { text: 'GOOD!',    cls: 'judge-good',    sub: combo > 1 ? `✨ ${combo} COMBO!` : 'KHÁ TỐT!' },
+            BAD:     { text: 'BAD',      cls: 'judge-bad',     sub: 'Lệch nhịp nhẹ!' },
+            MISS:    { text: 'MISS!',    cls: 'judge-miss',    sub: 'Hết 3 lượt / Sai nhịp!' }
+        };
+        const info = map[grade] || map.MISS;
+        wordEl.textContent = info.text;
+        wordEl.className = `font-cyber ${boxEl.id.includes('mp-') ? 'text-3xl sm:text-5xl' : 'text-4xl sm:text-6xl'} font-black italic tracking-wider ${info.cls}`;
+        if (subEl) subEl.textContent = info.sub;
+
+        boxEl.classList.remove('show-pop');
+        void boxEl.offsetWidth;
+        boxEl.classList.add('show-pop');
+    }
+
+    function triggerBurstRing(el, progress) {
+        if (!el) return;
+        el.style.left = `${(progress * 100).toFixed(1)}%`;
+        el.classList.remove('burst-anim');
+        void el.offsetWidth;
+        el.classList.add('burst-anim');
+    }
+
+    function handleLetterInputForRuntime(rt, wordList, letter, mode) {
+        if (rt.finished || rt.revealAnswer) return;
+        const item = wordList[rt.wordIndex];
+        if (!item) return;
+        const clean = getNormalizedWord(item.word);
+        if (rt.typedCount >= clean.length) return;
+
+        const expected = clean[rt.typedCount];
+        if (letter === expected) {
+            rt.typedCount++;
+            audio.playKeyOk(rt.typedCount);
+
+            if (mode === 'solo') updateSoloPlayUI();
+            else if (mode === 'student') {
+                updateStudentPlayUI();
+                studentSyncState();
+            } else if (mode === 'p1' || mode === 'p2') {
+                updateHostSplitUI();
+            }
+        } else {
+            audio.playKeyErr();
+            const rowId = mode === 'solo' ? 'solo-letters-row' : (mode === 'student' ? 'stu-letters-row' : `mp-${mode}-letters`);
+            const activeOrb = document.querySelector(`#${rowId} .letter-orb.active`);
+            if (activeOrb) {
+                activeOrb.classList.add('error');
+                setTimeout(() => activeOrb.classList.remove('error'), 260);
+            }
+        }
+    }
+
+    function applyGradeToRuntime(rt, wordList, grade, mode, isAutoMiss = false) {
+        const item = wordList[rt.wordIndex];
+        if (!item) return;
+
+        rt.lastJudge = grade;
+        rt.lastJudgeTs = Date.now();
+
+        if (grade === 'PERFECT') {
+            rt.combo++; rt.perfectCount++;
+            rt.score += 500 + rt.combo * 50;
+            rt.specialMove = 'spin'; rt.specialTimer = 1.25;
+        } else if (grade === 'GREAT') {
+            rt.combo++; rt.greatCount++;
+            rt.score += 300 + rt.combo * 30;
+            rt.specialMove = 'jump'; rt.specialTimer = 1.0;
+        } else if (grade === 'GOOD') {
+            rt.combo++; rt.goodCount++;
+            rt.score += 150 + rt.combo * 15;
+            rt.specialMove = 'jump'; rt.specialTimer = 0.85;
+        } else if (grade === 'BAD') {
+            rt.combo = 0; rt.badCount++;
+            rt.score += 50;
+            rt.specialMove = 'stumble'; rt.specialTimer = 0.8;
+        } else {
+            rt.combo = 0; rt.missCount++;
+            rt.specialMove = 'stumble'; rt.specialTimer = 0.85;
+        }
+        if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
+
+        audio.playJudge(grade);
+        if (grade !== 'MISS' && (mode === 'solo' || mode === 'student')) {
+            speakEnglishWord(item.word);
+        }
+
+        // Hiệu ứng hình ảnh
+        if (mode === 'solo') {
+            showJudgeIn(document.getElementById('solo-judge-popup'), document.getElementById('solo-judge-word'), document.getElementById('solo-judge-sub'), grade, rt.combo);
+            if (!isAutoMiss) triggerBurstRing(document.getElementById('solo-hit-burst'), state.barProgress);
+            if (grade === 'PERFECT') spawnStageBurst(0, 0xfacc15, 22);
+            else if (grade === 'GREAT' || grade === 'GOOD') spawnStageBurst(0, 0x38bdf8, 12);
+        } else if (mode === 'student') {
+            showJudgeIn(document.getElementById('stu-judge-popup'), document.getElementById('stu-judge-word'), document.getElementById('stu-judge-sub'), grade, rt.combo);
+            if (!isAutoMiss) triggerBurstRing(document.getElementById('stu-hit-burst'), state.barProgress);
+        } else if (mode === 'p1' || mode === 'p2') {
+            const stIdx = mode === 'p1' ? 0 : 1;
+            showJudgeIn(document.getElementById(`mp-${mode}-judge`), document.getElementById(`mp-${mode}-judge-word`), document.getElementById(`mp-${mode}-judge-sub`), grade, rt.combo);
+            if (!isAutoMiss) triggerBurstRing(document.getElementById(`mp-${mode}-hit-burst`), state.barProgress);
+            if (grade === 'PERFECT') spawnStageBurst(stIdx, 0xfacc15, 18);
+            else if (grade === 'GREAT' || grade === 'GOOD') spawnStageBurst(stIdx, 0x38bdf8, 10);
+        }
+
+        // Nếu hết 3 lượt bị MISS -> hiện đáp án đúng 850ms rồi sang từ tiếp theo
+        if (isAutoMiss) {
+            rt.revealAnswer = true;
+            if (mode === 'solo') updateSoloPlayUI();
+            else if (mode === 'student') { updateStudentPlayUI(); studentSyncState(); }
+            else updateHostSplitUI();
+
+            setTimeout(() => {
+                rt.revealAnswer = false;
+                advanceToNextWord(rt, wordList, mode);
+            }, 850);
+        } else {
+            advanceToNextWord(rt, wordList, mode);
+        }
+    }
+
+    function advanceToNextWord(rt, wordList, mode) {
+        rt.wordIndex++;
+        rt.typedCount = 0;
+        rt.passCount = 1;
+
+        if (rt.wordIndex >= wordList.length) {
+            rt.finished = true;
+            if (mode === 'solo') {
+                finishSoloMatch();
+            } else if (mode === 'student') {
+                studentSyncState();
+                document.getElementById('stu-play-view').classList.add('hidden');
+                document.getElementById('stu-done-score').textContent = `${rt.score.toLocaleString('vi-VN')} PTS`;
+                document.getElementById('stu-done-view').classList.remove('hidden');
+                audio.stopMusic();
+            } else {
+                updateHostSplitUI();
+                checkMpBothFinished();
+            }
+            return;
+        }
+
+        if (mode === 'solo') updateSoloPlayUI();
+        else if (mode === 'student') { updateStudentPlayUI(); studentSyncState(); }
+        else updateHostSplitUI();
+    }
+
+    function evaluateSpaceForRuntime(rt, wordList, mode) {
+        if (rt.finished || rt.revealAnswer) return;
+        const item = wordList[rt.wordIndex];
+        if (!item) return;
+
+        audio.playSpaceClick();
+
+        const clean = getNormalizedWord(item.word);
+        if (rt.typedCount < clean.length) {
+            showToast('⌨️ Hãy gõ xong hết các chữ cái rồi mới bấm SPACE nhé!');
+            return;
+        }
+
+        const diff = Math.abs(state.barProgress - SWEET_CENTER);
+        let grade = 'MISS';
+        if (diff <= 0.048) grade = 'PERFECT';
+        else if (diff <= 0.095) grade = 'GREAT';
+        else if (diff <= 0.145) grade = 'GOOD';
+        else if (diff <= 0.21) grade = 'BAD';
+
+        applyGradeToRuntime(rt, wordList, grade, mode, false);
+    }
+
+    // Xử lý giới hạn đúng 3 lượt chạy thanh nhịp cho mỗi từ!
+    function advancePassForRuntime(rt, wordList, mode) {
+        if (rt.finished || rt.revealAnswer || !rt.ready && (mode === 'p1' || mode === 'p2')) return;
+        if (rt.passCount < MAX_PASSES) {
+            rt.passCount++;
+            if (mode === 'solo') updateSoloPlayUI();
+            else if (mode === 'student') { updateStudentPlayUI(); studentSyncState(); }
+            else updateHostSplitUI();
+        } else {
+            // Đã chạy hết lượt 3/3 mà chưa nhập & bấm Space kịp -> tự động MISS!
+            applyGradeToRuntime(rt, wordList, 'MISS', mode, true);
+        }
+    }
+
+    function onBeatBarCompleted() {
+        state.barStartTime = performance.now();
+        if (state.phase === 'SOLO_PLAY') {
+            advancePassForRuntime(state.solo, state.words.slice(0, state.matchWordCount), 'solo');
+        } else if (state.phase === 'MP_PLAY') {
+            if (state.mp.p1.isBot && !state.mp.p1.finished) advancePassForRuntime(state.mp.p1, state.mp.words, 'p1');
+            if (state.mp.p2.isBot && !state.mp.p2.finished) advancePassForRuntime(state.mp.p2, state.mp.words, 'p2');
+        } else if (IS_STUDENT && state.student.roomStatus === 'playing') {
+            advancePassForRuntime(state.student.runtime, state.mp.words, 'student');
+        }
+    }
+
+    // =========================================================================
+    // 6. ĐỒNG BỘ PHÒNG ĐẤU 2 NGƯỜI (HOST <-> STUDENT)
+    // =========================================================================
+    function buildHostSnapshot(overrideStatus = null) {
+        const status = overrideStatus || (state.phase === 'MP_PLAY' ? 'playing' : 'waiting');
+        const words = (state.phase === 'MP_PLAY' && state.mp.words.length > 0)
+            ? state.mp.words
+            : state.words.slice(0, state.matchWordCount);
+
+        const packSlot = (rt) => ({
+            joined: Boolean(rt.ready),
+            isBot: Boolean(rt.isBot),
+            name: rt.ready ? rt.name : '',
+            charId: rt.charId || 'mimi'
+        });
+
+        return {
+            roomCode: state.roomCode,
+            roomSid: state.roomSid,
+            status,
+            matchId: state.matchId,
+            bpm: state.bpm,
+            hintMode: state.hintMode,
+            words,
+            p1: packSlot(state.mp.p1),
+            p2: packSlot(state.mp.p2)
+        };
+    }
+
+    function hostSyncRoom(overrideStatus = null) {
+        sendNet('host', buildHostSnapshot(overrideStatus), true);
+    }
+
+    function studentSendJoin() {
+        sendNet(state.student.slot, {
+            type: 'join',
+            slot: state.student.slot,
+            name: state.student.name,
+            charId: state.student.charId,
+            ts: Date.now()
+        }, false);
+    }
+
+    let lastStuSyncAt = 0;
+    function studentSyncState(force = false) {
+        const now = performance.now();
+        if (!force && now - lastStuSyncAt < 120) return;
+        lastStuSyncAt = now;
+        const rt = state.student.runtime;
+        sendNet(state.student.slot, {
+            type: 'state',
+            slot: state.student.slot,
+            matchId: state.student.lastMatchId,
+            score: rt.score,
+            combo: rt.combo,
+            maxCombo: rt.maxCombo,
+            wordIndex: rt.wordIndex,
+            typedCount: rt.typedCount,
+            passCount: rt.passCount,
+            revealAnswer: rt.revealAnswer,
+            finished: rt.finished,
+            lastJudge: rt.lastJudge,
+            lastJudgeTs: rt.lastJudgeTs,
+            perfectCount: rt.perfectCount,
+            greatCount: rt.greatCount,
+            goodCount: rt.goodCount,
+            badCount: rt.badCount,
+            missCount: rt.missCount
+        }, false);
+    }
+
+    // =========================================================================
+    // 7. CẬP NHẬT GIAO DIỆN (LOBBY, SOLO, SPLIT-SCREEN 2P, ĐIỆN THOẠI, VINH DANH)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+        const el = document.getElementById('toast-box');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function updateLobbyBadges() {
+        const pack = VOCAB_PACKS[state.packKey];
+        const packTitle = pack ? pack.title : '✨ Bộ từ tùy chỉnh';
+        const total = Math.min(state.matchWordCount, state.words.length);
+        document.getElementById('lobby-pack-badge').textContent = `${packTitle} (${total} từ)`;
+        document.getElementById('lobby-music-badge').textContent = state.customAudioName
+            ? `🎵 ${state.customAudioName} (${state.bpm} BPM)`
+            : `🎵 Nhạc Dance-Pop (${state.bpm} BPM)`;
+        document.getElementById('lobby-mode-badge').textContent = `${state.hintMode === 'show' ? '👀 Nhìn gõ' : '🧠 Che chữ'} • ${MAX_PASSES} lượt/từ`;
+        document.getElementById('hud-bpm').textContent = `${state.bpm} BPM`;
+    }
+
+    function updateLobbySlotsUI() {
+        ['p1', 'p2'].forEach(k => {
+            const rt = state.mp[k];
+            const info = CHAR_INFO[rt.charId] || CHAR_INFO.mimi;
+            document.getElementById(`slot-${k}-icon`).textContent = info.emoji;
+            document.getElementById(`slot-${k}-name`).textContent = rt.ready ? rt.name : 'Đang chờ quét mã QR...';
+            document.getElementById(`slot-${k}-char`).textContent = rt.ready
+                ? `${info.name} (${info.desc})${rt.isBot ? ' • 🤖 Bot' : ' • 📱 ĐT'}`
+                : `Mặc định: ${info.name} (${info.desc})`;
+            const badge = document.getElementById(`slot-${k}-status`);
+            if (rt.ready) {
+                badge.textContent = 'SẴN SÀNG';
+                badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black shrink-0';
+            } else {
+                badge.textContent = 'CHỜ';
+                badge.className = 'px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[10px] font-black shrink-0';
+            }
+        });
+    }
+
+    function updateSoloPlayUI() {
+        const list = state.words.slice(0, state.matchWordCount);
+        const item = list[state.solo.wordIndex];
+        if (!item) return;
+
+        document.getElementById('host-left-label').textContent = `COMBO ${state.solo.combo}`;
+        document.getElementById('host-left-value').textContent = state.solo.score.toLocaleString('vi-VN');
+        document.getElementById('hud-word-idx').textContent = state.solo.wordIndex + 1;
+        document.getElementById('hud-word-total').textContent = list.length;
+        document.getElementById('solo-meaning').textContent = item.meaning;
+
+        renderPassDots(document.getElementById('solo-pass-text'), document.getElementById('solo-pass-dots'), state.solo.passCount);
+        renderLetterOrbs(document.getElementById('solo-letters-row'), item, state.solo, false);
+
+        const clean = getNormalizedWord(item.word);
+        const readySpace = state.solo.typedCount >= clean.length && !state.solo.revealAnswer;
+        document.getElementById('solo-sweet-zone').classList.toggle('ready-glow', readySpace);
+        document.getElementById('solo-prompt-text').textContent = readySpace
+            ? '✨ ĐỦ CHỮ RỒI! BẤM SPACE NGAY KHI BI CHẠM VÙNG VÀNG!'
+            : `⌨️ Gõ hết chữ cái rồi bấm SPACE đúng vùng sáng! (Lượt ${state.solo.passCount}/${MAX_PASSES})`;
+    }
+
+    function updateHostSplitUI() {
+        const list = state.mp.words;
+        const maxIdx = Math.min(list.length, Math.max(state.mp.p1.wordIndex, state.mp.p2.wordIndex) + 1);
+        document.getElementById('hud-word-idx').textContent = maxIdx;
+        document.getElementById('hud-word-total').textContent = list.length;
+
+        ['p1', 'p2'].forEach(k => {
+            const rt = state.mp[k];
+            const item = list[Math.min(rt.wordIndex, list.length - 1)];
+            document.getElementById(`mp-${k}-name`).textContent = rt.ready ? rt.name : 'Chưa tham gia';
+            document.getElementById(`mp-${k}-score`).textContent = rt.score.toLocaleString('vi-VN');
+            document.getElementById(`mp-${k}-combo`).textContent = rt.finished ? '🏁 HOÀN THÀNH' : `COMBO ${rt.combo}`;
+            document.getElementById(`mp-${k}-meaning`).textContent = rt.finished ? '🎉 Đã nhảy xong!' : (item ? item.meaning : '');
+            renderPassDots(document.getElementById(`mp-${k}-pass-text`), document.getElementById(`mp-${k}-pass-dots`), rt.passCount);
+            if (!rt.finished && item) {
+                renderLetterOrbs(document.getElementById(`mp-${k}-letters`), item, rt, true);
+            } else {
+                document.getElementById(`mp-${k}-letters`).innerHTML = `<span class="text-xs font-black text-emerald-300">✅ Đã hoàn thành ${list.length}/${list.length} từ!</span>`;
+            }
+        });
+    }
+
+    function updateStudentPlayUI() {
+        const list = state.mp.words;
+        const rt = state.student.runtime;
+        const item = list[rt.wordIndex];
+        if (!item) return;
+
+        document.getElementById('stu-hud-name').textContent = `${CHAR_INFO[state.student.charId].emoji} ${state.student.name}`;
+        document.getElementById('stu-hud-idx').textContent = rt.wordIndex + 1;
+        document.getElementById('stu-hud-total').textContent = list.length;
+        document.getElementById('stu-hud-score').textContent = rt.score.toLocaleString('vi-VN');
+        document.getElementById('stu-hud-combo').textContent = `COMBO ${rt.combo}`;
+        document.getElementById('stu-meaning').textContent = item.meaning;
+
+        renderPassDots(document.getElementById('stu-pass-text'), document.getElementById('stu-pass-dots'), rt.passCount);
+        renderLetterOrbs(document.getElementById('stu-letters-row'), item, rt, false);
+
+        const clean = getNormalizedWord(item.word);
+        const readySpace = rt.typedCount >= clean.length && !rt.revealAnswer;
+        document.getElementById('stu-sweet-zone').classList.toggle('ready-glow', readySpace);
+    }
+
+    // --- BẮT ĐẦU & KẾT THÚC TRẬN ---
+    async function startSoloMatch() {
+        if (state.words.length === 0) return showToast('⚠️ Bộ từ vựng đang trống!');
+        state.phase = 'SOLO_PLAY';
+        state.solo = createPlayerRuntime('Người chơi', state.soloChar);
+        setStageCharacter(0, state.soloChar);
+
+        document.getElementById('lobby-overlay').classList.add('hidden');
+        document.getElementById('modal-summary').classList.add('hidden');
+        document.getElementById('solo-play-hud').classList.remove('hidden');
+        document.getElementById('hud-progress-pill').classList.remove('hidden');
+
+        updateSoloPlayUI();
+        await audio.startMusic();
+    }
+
+    function finishSoloMatch() {
+        state.phase = 'SUMMARY';
+        audio.stopMusic();
+        document.getElementById('solo-play-hud').classList.add('hidden');
+        document.getElementById('hud-progress-pill').classList.add('hidden');
+
+        const rt = state.solo;
+        document.getElementById('summary-headline').textContent = `${rt.score.toLocaleString('vi-VN')} ĐIỂM!`;
+        document.getElementById('summary-body').innerHTML = `
+            <div class="grid grid-cols-4 gap-2 text-center">
+                <div class="bg-white/10 rounded-xl p-2.5"><div class="text-xs font-bold text-yellow-300">PERFECT</div><div class="text-xl font-black">${rt.perfectCount}</div></div>
+                <div class="bg-white/10 rounded-xl p-2.5"><div class="text-xs font-bold text-cyan-300">GREAT</div><div class="text-xl font-black">${rt.greatCount}</div></div>
+                <div class="bg-white/10 rounded-xl p-2.5"><div class="text-xs font-bold text-emerald-300">GOOD</div><div class="text-xl font-black">${rt.goodCount}</div></div>
+                <div class="bg-white/10 rounded-xl p-2.5"><div class="text-xs font-bold text-rose-400">MISS</div><div class="text-xl font-black">${rt.missCount}</div></div>
+            </div>
+            <div class="mt-3 text-sm font-extrabold text-pink-200">🔥 Max Combo: ${rt.maxCombo}</div>
+        `;
+        document.getElementById('modal-summary').classList.remove('hidden');
+        startConfetti();
+    }
+
+    async function startMpMatch() {
+        if (!state.mp.p1.ready && !state.mp.p2.ready) {
+            return showToast('📱 Chưa có học sinh nào vào phòng! Quét QR hoặc bấm "🤖 Thêm Bot / Test Nhanh 2P"');
+        }
+        state.phase = 'MP_PLAY';
+        state.matchId = Date.now();
+        state.mp.words = state.words.slice(0, state.matchWordCount);
+
+        ['p1', 'p2'].forEach(k => {
+            const old = state.mp[k];
+            const fresh = createPlayerRuntime(old.ready ? old.name : 'Trống', old.charId);
+            fresh.ready = old.ready;
+            fresh.isBot = old.isBot;
+            if (!old.ready) fresh.finished = true;
+            fresh.botNextActionAt = performance.now() + 450 + Math.random() * 550;
+            state.mp[k] = fresh;
+        });
+
+        setStageCharacter(0, state.mp.p1.charId);
+        setStageCharacter(1, state.mp.p2.charId);
+
+        document.getElementById('lobby-overlay').classList.add('hidden');
+        document.getElementById('modal-summary').classList.add('hidden');
+        document.getElementById('mp-split-hud').classList.remove('hidden');
+        document.getElementById('hud-progress-pill').classList.remove('hidden');
+        document.getElementById('host-left-label').textContent = `PHÒNG #${state.roomCode}`;
+        document.getElementById('host-left-value').textContent = 'ĐANG ĐẤU 2P';
+
+        hostSyncRoom('playing');
+        updateHostSplitUI();
+        await audio.startMusic();
+    }
+
+    function checkMpBothFinished() {
+        if (state.phase !== 'MP_PLAY') return;
+        const p1Done = !state.mp.p1.ready || state.mp.p1.finished;
+        const p2Done = !state.mp.p2.ready || state.mp.p2.finished;
+        if (p1Done && p2Done) finishMpMatch();
+    }
+
+    function finishMpMatch() {
+        state.phase = 'SUMMARY';
+        audio.stopMusic();
+        document.getElementById('mp-split-hud').classList.add('hidden');
+        document.getElementById('hud-progress-pill').classList.add('hidden');
+
+        const p1 = state.mp.p1;
+        const p2 = state.mp.p2;
+        let title = 'HÒA NHAU CỰC KỊCH TÍNH!';
+        if (p1.score > p2.score) title = `👑 ${p1.name} CHIẾN THẮNG!`;
+        else if (p2.score > p1.score) title = `👑 ${p2.name} CHIẾN THẮNG!`;
+
+        document.getElementById('summary-headline').textContent = title;
+        const renderCard = (rt, label, borderCls) => `
+            <div class="rounded-2xl p-3.5 bg-white/10 border-2 ${borderCls} text-left">
+                <div class="text-[11px] font-black text-cyan-300">${label}</div>
+                <div class="text-lg font-black text-white truncate">${CHAR_INFO[rt.charId].emoji} ${rt.ready ? rt.name : 'Trống'}</div>
+                <div class="font-cyber text-2xl font-black text-yellow-300 my-1">${rt.score.toLocaleString('vi-VN')}</div>
+                <div class="text-xs font-bold text-purple-200">
+                    ✨ Perfect: ${rt.perfectCount} • Great: ${rt.greatCount} • Miss: ${rt.missCount} • Max Combo: ${rt.maxCombo}
+                </div>
+            </div>
+        `;
+        document.getElementById('summary-body').innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${renderCard(p1, 'NGƯỜI CHƠI 1 (TRÁI)', 'border-cyan-400')}
+                ${renderCard(p2, 'NGƯỜI CHƠI 2 (PHẢI)', 'border-orange-400')}
+            </div>
+        `;
+        document.getElementById('modal-summary').classList.remove('hidden');
+        startConfetti();
+    }
+
+    function stopToLobby() {
+        state.phase = 'LOBBY';
+        audio.stopMusic();
+        stopConfetti();
+        document.getElementById('solo-play-hud').classList.add('hidden');
+        document.getElementById('mp-split-hud').classList.add('hidden');
+        document.getElementById('hud-progress-pill').classList.add('hidden');
+        document.getElementById('modal-summary').classList.add('hidden');
+        document.getElementById('lobby-overlay').classList.remove('hidden');
+        document.getElementById('host-left-label').textContent = 'AUDITION 3D';
+        document.getElementById('host-left-value').textContent = 'SẴN SÀNG';
+        hostSyncRoom('waiting');
+    }
+
+    // =========================================================================
+    // 8. BOT AI (CHO NÚT TEST NHANH 2 NGƯỜI) & VÒNG LẶP 60FPS
+    // =========================================================================
+    function updateBotPlayer(rt, slot, now) {
+        if (!rt.isBot || rt.finished || rt.revealAnswer) return;
+        const item = state.mp.words[rt.wordIndex];
+        if (!item) return;
+        const clean = getNormalizedWord(item.word);
+
+        if (rt.typedCount < clean.length) {
+            if (now >= rt.botNextActionAt) {
+                rt.typedCount++;
+                rt.botNextActionAt = now + 220 + Math.random() * 260;
+                updateHostSplitUI();
+            }
+        } else {
+            // Đợi viên bi chạy tới gần vùng sáng vàng rồi bấm Space
+            if (state.barProgress >= 0.74 && state.barProgress <= 0.86) {
+                const roll = Math.random();
+                const grade = roll < 0.52 ? 'PERFECT' : (roll < 0.85 ? 'GREAT' : 'GOOD');
+                applyGradeToRuntime(rt, state.mp.words, grade, slot, false);
+                rt.botNextActionAt = now + 500 + Math.random() * 400;
+            }
+        }
+    }
+
+    // Pháo hoa ăn mừng
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiActive = false;
+    let confettiList = [];
+
+    function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+    }
+
+    function startConfetti() {
+        confettiActive = true;
+        confettiList = [];
+        const colors = ['#facc15', '#38bdf8', '#f472b6', '#4ade80', '#c084fc', '#fb923c'];
+        for (let i = 0; i < 110; i++) {
+            confettiList.push({
+                x: Math.random() * confettiCanvas.width,
+                y: Math.random() * -confettiCanvas.height,
+                r: 4 + Math.random() * 6,
+                c: colors[i % colors.length],
+                vx: Math.random() * 4 - 2,
+                vy: 3.5 + Math.random() * 4.5,
+                rot: Math.random() * 360,
+                vr: Math.random() * 8 - 4
+            });
+        }
+    }
+
+    function stopConfetti() {
+        confettiActive = false;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    let lastAnimTime = performance.now();
+    function mainLoop(now) {
+        requestAnimationFrame(mainLoop);
+        const dt = Math.min(0.05, (now - lastAnimTime) / 1000);
+        lastAnimTime = now;
+        const tSec = now * 0.001;
+
+        // 1. Cập nhật thanh nhịp điệu Beat Bar (đồng bộ 4 phách theo BPM)
+        const isPlayingAny = (state.phase === 'SOLO_PLAY' || state.phase === 'MP_PLAY' || (IS_STUDENT && state.student.roomStatus === 'playing'));
+        if (isPlayingAny) {
+            const barMs = (60000 / state.bpm) * 4;
+            const elapsed = now - state.barStartTime;
+            if (elapsed >= barMs) {
+                onBeatBarCompleted();
+            }
+            state.barProgress = Math.min(1, (now - state.barStartTime) / barMs);
+            const pctStr = `${(state.barProgress * 100).toFixed(2)}%`;
+
+            if (state.phase === 'SOLO_PLAY') {
+                document.getElementById('solo-beat-orb').style.left = pctStr;
+            } else if (state.phase === 'MP_PLAY') {
+                document.getElementById('mp-p1-orb').style.left = pctStr;
+                document.getElementById('mp-p2-orb').style.left = pctStr;
+                updateBotPlayer(state.mp.p1, 'p1', now);
+                updateBotPlayer(state.mp.p2, 'p2', now);
+            } else if (IS_STUDENT) {
+                document.getElementById('stu-beat-orb').style.left = pctStr;
+            }
+        }
+
+        // 2. Render sân khấu 3D (chỉ chạy trên máy tính Giáo Viên)
+        if (!IS_STUDENT && renderer && scene) {
+            state.beatPulse = Math.max(0, state.beatPulse - dt * 3.5);
+            const spectrum = audio.getSpectrum();
+
+            // Trong Sảnh QR: đặt Mimi bên trái (-1.15) và Kaito xem trước bên phải (+1.15) cực đáng yêu!
+            const showDualLobby = (state.phase === 'LOBBY' && state.hostTab === 'qr');
+            if (stages[0] && stages[0].dancer) {
+                stages[0].dancer.root.position.x = showDualLobby ? -1.15 : 0;
+            }
+            if (lobbyP2Preview) {
+                lobbyP2Preview.root.visible = showDualLobby;
+                if (showDualLobby) animateDancer(lobbyP2Preview, dt, tSec, null, 1.4);
+            }
+
+            stages.forEach((st, idx) => {
+                const rt = state.phase === 'SOLO_PLAY' ? state.solo : (idx === 0 ? state.mp.p1 : state.mp.p2);
+                animateDancer(st.dancer, dt, tSec, rt, idx * 1.1);
+
+                // Cập nhật tường sóng nhạc Equalizer 3D
+                st.eqBars.forEach((bar, bi) => {
+                    let h = 0.6 + Math.abs(Math.sin(tSec * 4.5 + bi * 0.55)) * 1.4;
+                    if (spectrum) {
+                        h = 0.4 + (spectrum[(bi * 2) % spectrum.length] / 255) * 4.2;
+                    } else if (isPlayingAny) {
+                        h += state.beatPulse * (1.2 + Math.sin(bi) * 0.6);
+                    }
+                    bar.scale.y += (h - bar.scale.y) * Math.min(1, dt * 14);
+                    bar.position.y = bar.scale.y * 0.5;
                 });
 
-                client.on('message', (topic, messageBuf) => {
-                    try {
-                        const channel = topic.split('/').pop();
-                        const payload = JSON.parse(messageBuf.toString());
-                        if (channel === 'host' && roomNet.onHostState) {
-                            roomNet.onHostState(payload);
-                        } else if ((channel === 'p1' || channel === 'p2' || channel === 'hello') && roomNet.onStudentMsg) {
-                            roomNet.onStudentMsg(channel, payload);
-                        }
-                    } catch (e) {}
+                // Quét đèn sân khấu
+                st.beams.forEach((b, bi) => {
+                    b.rotation.z = Math.sin(tSec * 1.2 + bi * Math.PI) * 0.35;
                 });
 
-                client.on('error', () => {
-                    // Để failoverTimer hoặc reconnect tự xử lý êm ái
+                // Cập nhật pháo sao 3D
+                for (let i = st.bursts.length - 1; i >= 0; i--) {
+                    const p = st.bursts[i];
+                    p.life -= dt;
+                    if (p.life <= 0) {
+                        st.group.remove(p.mesh);
+                        st.bursts.splice(i, 1);
+                    } else {
+                        p.mesh.position.x += p.vx * dt;
+                        p.mesh.position.y += p.vy * dt;
+                        p.mesh.position.z += p.vz * dt;
+                        p.vy -= 5.2 * dt;
+                        p.mesh.rotation.x += dt * 7;
+                        p.mesh.scale.setScalar(p.life / 0.75);
+                    }
+                }
+            });
+
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+
+            if (state.phase === 'MP_PLAY') {
+                // CHIA ĐÔI MÀN HÌNH 3D (Trái: P1, Phải: P2)
+                renderer.setScissorTest(true);
+                const halfW = Math.floor(w / 2);
+
+                stages.forEach((st, idx) => {
+                    const x0 = idx === 0 ? 0 : halfW;
+                    const vw = idx === 0 ? halfW : (w - halfW);
+                    st.cam.aspect = vw / h;
+                    st.cam.updateProjectionMatrix();
+                    st.cam.position.set(
+                        st.centerX + Math.sin(camYaw) * 5.8,
+                        2.15 + camPitch * 2.5,
+                        Math.cos(camYaw) * 5.8
+                    );
+                    st.cam.lookAt(st.centerX, 1.05, 0);
+
+                    renderer.setViewport(x0, 0, vw, h);
+                    renderer.setScissor(x0, 0, vw, h);
+                    renderer.render(scene, st.cam);
                 });
-            } catch (e) {
-                connectBroker(idx + 1);
+                renderer.setScissorTest(false);
+            } else {
+                // Toàn màn hình Sảnh / Solo
+                const st = stages[0];
+                st.cam.aspect = w / h;
+                st.cam.updateProjectionMatrix();
+                const dist = showDualLobby ? 6.6 : 5.6;
+                st.cam.position.set(
+                    Math.sin(camYaw) * dist,
+                    (showDualLobby ? 2.15 : 2.3) + camPitch * 2.5,
+                    Math.cos(camYaw) * dist
+                );
+                st.cam.lookAt(0, showDualLobby ? 0.55 : 0.95, 0);
+                renderer.setViewport(0, 0, w, h);
+                renderer.render(scene, st.cam);
+            }
+        }
+
+        // 3. Vẽ pháo hoa giấy
+        if (confettiActive) {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiList.forEach(p => {
+                p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+                if (p.y > confettiCanvas.height + 20) { p.y = -20; p.x = Math.random() * confettiCanvas.width; }
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rot * Math.PI) / 180);
+                confettiCtx.fillStyle = p.c;
+                confettiCtx.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2);
+                confettiCtx.restore();
+            });
+        }
+    }
+
+    // =========================================================================
+    // 9. XÂY DỰNG BÀN PHÍM ẢO, MÃ QR & GẮN SỰ KIỆN
+    // =========================================================================
+    function buildVirtualKeyboard(prefix, onKey) {
+        const rows = [
+            ['Q','W','E','R','T','Y','U','I','O','P'],
+            ['A','S','D','F','G','H','J','K','L'],
+            ['Z','X','C','V','B','N','M']
+        ];
+        rows.forEach((letters, rIdx) => {
+            const rowEl = document.getElementById(`${prefix}-row-${rIdx + 1}`);
+            if (!rowEl) return;
+            rowEl.innerHTML = '';
+            letters.forEach(ch => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'vkey';
+                btn.textContent = ch;
+                btn.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    onKey(ch);
+                });
+                rowEl.appendChild(btn);
+            });
+        });
+    }
+
+    function generateRoomQR() {
+        const baseUrl = window.location.href.split('?')[0].split('#')[0];
+        const joinUrl = `${baseUrl}?r=${state.roomCode}&s=${state.roomSid}`;
+        document.getElementById('room-code-display').textContent = `#${state.roomCode}`;
+        const qrBox = document.getElementById('qr-code-box');
+        qrBox.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+            new QRCode(qrBox, {
+                text: joinUrl,
+                width: 148,
+                height: 148,
+                colorDark: '#0f172a',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel ? QRCode.CorrectLevel.M : undefined
+            });
+        }
+        return joinUrl;
+    }
+
+    // --- SỰ KIỆN CHO ĐIỆN THOẠI HỌC SINH ---
+    function setupStudentMode() {
+        document.getElementById('host-root').classList.add('hidden');
+        document.getElementById('stage-canvas-wrap').classList.add('hidden');
+        document.getElementById('student-root').classList.remove('hidden');
+        document.getElementById('stu-room-code').textContent = state.roomCode;
+        document.getElementById('stu-wait-room').textContent = state.roomCode;
+
+        buildVirtualKeyboard('mvk', (ch) => {
+            if (state.student.roomStatus === 'playing') {
+                handleLetterInputForRuntime(state.student.runtime, state.mp.words, ch, 'student');
+            }
+        });
+
+        // Hỗ trợ gõ bàn phím vật lý nếu mở tab thử trên máy tính
+        window.addEventListener('keydown', (e) => {
+            if (state.student.roomStatus !== 'playing') return;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                evaluateSpaceForRuntime(state.student.runtime, state.mp.words, 'student');
+            } else if (/^[a-zA-Z]$/.test(e.key)) {
+                handleLetterInputForRuntime(state.student.runtime, state.mp.words, e.key.toUpperCase(), 'student');
+            }
+        });
+
+        document.querySelectorAll('.stu-slot-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.student.slot = btn.dataset.slot;
+                document.querySelectorAll('.stu-slot-btn').forEach(b => {
+                    const active = b.dataset.slot === state.student.slot;
+                    b.classList.toggle('border-cyan-400', active);
+                    b.classList.toggle('bg-cyan-500/25', active);
+                    b.classList.toggle('border-purple-400/40', !active);
+                    b.classList.toggle('bg-white/5', !active);
+                });
+            });
+        });
+
+        document.querySelectorAll('.stu-char-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.student.charId = btn.dataset.stuChar;
+                document.querySelectorAll('.stu-char-btn').forEach(b => b.classList.toggle('selected', b === btn));
+            });
+        });
+
+        document.getElementById('btn-stu-join').addEventListener('click', async () => {
+            const name = document.getElementById('stu-name-input').value.trim();
+            if (!name) return showToast('⚠️ Nhập tên của bạn trước khi vào sàn nhé!');
+            await audio.init();
+            state.student.name = name;
+            state.student.joined = true;
+            state.student.acked = false;
+            state.student.runtime = createPlayerRuntime(name, state.student.charId);
+
+            studentSendJoin();
+
+            document.getElementById('stu-wait-name').textContent = `${CHAR_INFO[state.student.charId].emoji} ${name}`;
+            document.getElementById('stu-join-view').classList.add('hidden');
+            document.getElementById('stu-wait-view').classList.remove('hidden');
+
+            // Gửi lại mỗi 1.8s cho tới khi máy giáo viên phản hồi xác nhận
+            const retryTimer = setInterval(() => {
+                if (!state.student.joined || state.student.acked || state.student.roomStatus === 'playing') {
+                    clearInterval(retryTimer);
+                    return;
+                }
+                studentSendJoin();
+            }, 1800);
+        });
+
+        document.getElementById('btn-stu-space').addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (state.student.roomStatus === 'playing') {
+                evaluateSpaceForRuntime(state.student.runtime, state.mp.words, 'student');
+            }
+        });
+
+        // Lắng nghe trạng thái phòng phát từ máy tính Giáo Viên
+        roomNet.onHostState = (data) => {
+            if (!data) return;
+            if (!state.student.joined) {
+                document.getElementById('stu-p1-avail').textContent = data.p1 && data.p1.joined ? `Đã có: ${data.p1.name}` : 'Còn trống';
+                document.getElementById('stu-p2-avail').textContent = data.p2 && data.p2.joined ? `Đã có: ${data.p2.name}` : 'Còn trống';
+            } else {
+                const mine = data[state.student.slot];
+                if (mine && mine.joined && mine.name === state.student.name) {
+                    state.student.acked = true;
+                    const ack = document.getElementById('stu-wait-ack');
+                    if (ack) {
+                        ack.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-xs font-black text-emerald-300';
+                        ack.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span> Máy giáo viên đã nhận kết nối!';
+                    }
+                }
+            }
+
+            if (data.bpm) state.bpm = data.bpm;
+            if (data.hintMode) state.hintMode = data.hintMode;
+            if (Array.isArray(data.words) && data.words.length > 0) state.mp.words = data.words;
+
+            if (state.student.joined && data.status === 'playing' && data.matchId && data.matchId !== state.student.lastMatchId) {
+                state.student.lastMatchId = data.matchId;
+                state.student.roomStatus = 'playing';
+                state.student.runtime = createPlayerRuntime(state.student.name, state.student.charId);
+                document.getElementById('stu-wait-view').classList.add('hidden');
+                document.getElementById('stu-done-view').classList.add('hidden');
+                document.getElementById('stu-play-view').classList.remove('hidden');
+                updateStudentPlayUI();
+                audio.startMusic();
+            } else if (state.student.joined && data.status === 'waiting' && state.student.roomStatus === 'playing') {
+                state.student.roomStatus = 'waiting';
+                audio.stopMusic();
+                document.getElementById('stu-play-view').classList.add('hidden');
+                document.getElementById('stu-done-view').classList.add('hidden');
+                document.getElementById('stu-wait-view').classList.remove('hidden');
+            }
+        };
+    }
+
+    // --- SỰ KIỆN CHO MÀN HÌNH GIÁO VIÊN (HOST) ---
+    function setupHostMode() {
+        initThreeHost();
+        const joinUrl = generateRoomQR();
+        updateLobbyBadges();
+        updateLobbySlotsUI();
+
+        buildVirtualKeyboard('svk', (ch) => {
+            if (state.phase === 'SOLO_PLAY') {
+                handleLetterInputForRuntime(state.solo, state.words.slice(0, state.matchWordCount), ch, 'solo');
+            }
+        });
+
+        // Lắng nghe tin nhắn từ điện thoại học sinh
+        roomNet.onStudentMsg = (ch, msg) => {
+            if (!msg) return;
+            if (ch === 'hello' || msg.type === 'hello') {
+                hostSyncRoom();
+                return;
+            }
+            const slot = msg.slot || ch;
+            if (slot !== 'p1' && slot !== 'p2') return;
+            const idx = slot === 'p1' ? 0 : 1;
+            const local = state.mp[slot];
+
+            if (msg.type === 'join') {
+                const isNew = !local.ready || local.isBot || local.name !== msg.name;
+                local.ready = true;
+                local.isBot = false;
+                local.name = msg.name || (slot === 'p1' ? 'Học sinh 1' : 'Học sinh 2');
+                local.charId = msg.charId || (slot === 'p1' ? 'mimi' : 'kaito');
+                setStageCharacter(idx, local.charId);
+                updateLobbySlotsUI();
+                hostSyncRoom(); // Xác nhận ngay cho điện thoại!
+                if (isNew) {
+                    audio.playKeyOk(4);
+                    showToast(`📱 ${local.name} đã kết nối vào vị trí ${slot === 'p1' ? 'P1 (Trái)' : 'P2 (Phải)'}!`);
+                }
+            } else if (msg.type === 'state' && state.phase === 'MP_PLAY' && !local.isBot) {
+                if (msg.matchId && state.matchId && msg.matchId !== state.matchId) return;
+                const prevJudgeTs = local.lastJudgeTs;
+                Object.assign(local, {
+                    score: msg.score,
+                    combo: msg.combo,
+                    maxCombo: msg.maxCombo,
+                    wordIndex: msg.wordIndex,
+                    typedCount: msg.typedCount,
+                    passCount: msg.passCount,
+                    revealAnswer: Boolean(msg.revealAnswer),
+                    finished: Boolean(msg.finished),
+                    perfectCount: msg.perfectCount,
+                    greatCount: msg.greatCount,
+                    goodCount: msg.goodCount,
+                    badCount: msg.badCount || 0,
+                    missCount: msg.missCount
+                });
+                if (msg.lastJudgeTs && msg.lastJudgeTs !== prevJudgeTs) {
+                    local.lastJudgeTs = msg.lastJudgeTs;
+                    local.lastJudge = msg.lastJudge;
+                    if (msg.lastJudge === 'PERFECT') { local.specialMove = 'spin'; local.specialTimer = 1.25; spawnStageBurst(idx, 0xfacc15, 20); }
+                    else if (msg.lastJudge === 'GREAT' || msg.lastJudge === 'GOOD') { local.specialMove = 'jump'; local.specialTimer = 1.0; spawnStageBurst(idx, 0x38bdf8, 12); }
+                    else { local.specialMove = 'stumble'; local.specialTimer = 0.8; }
+                    showJudgeIn(document.getElementById(`mp-${slot}-judge`), document.getElementById(`mp-${slot}-judge-word`), document.getElementById(`mp-${slot}-judge-sub`), msg.lastJudge, local.combo);
+                }
+                updateHostSplitUI();
+                checkMpBothFinished();
             }
         };
 
-        connectBroker(0);
-    });
-}
+        // Chuyển Tab Đấu 2P QR / Solo
+        const setTab = (tab) => {
+            state.hostTab = tab;
+            const isQr = tab === 'qr';
+            document.getElementById('panel-mode-qr').classList.toggle('hidden', !isQr);
+            document.getElementById('panel-mode-solo').classList.toggle('hidden', isQr);
+            document.getElementById('tab-mode-qr').className = isQr
+                ? 'neon-btn py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-fuchsia-600 to-cyan-600 text-white shadow-lg'
+                : 'neon-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-purple-200 hover:bg-white/10';
+            document.getElementById('tab-mode-solo').className = !isQr
+                ? 'neon-btn py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-fuchsia-600 to-cyan-600 text-white shadow-lg'
+                : 'neon-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-purple-200 hover:bg-white/10';
+            if (!isQr) setStageCharacter(0, state.soloChar);
+            else setStageCharacter(0, state.mp.p1.charId);
+        };
+        document.getElementById('tab-mode-qr').addEventListener('click', () => setTab('qr'));
+        document.getElementById('tab-mode-solo').addEventListener('click', () => setTab('solo'));
 
-function publishNet(channel, payload, retain = false) {
-    // 1. Gửi qua BroadcastChannel (siêu tốc nếu mở 2 tab cùng máy)
-    if (roomNet.bc) {
-        try { roomNet.bc.postMessage({ channel, payload }); } catch (e) {}
-    }
-    // 2. Gửi qua Cloud MQTT WSS (kết nối ĐT <-> Máy tính trên Vercel)
-    if (roomNet.mqttClient && roomNet.connected) {
-        try {
-            roomNet.mqttClient.publish(
-                `${roomNet.topicPrefix}/${channel}`,
-                JSON.stringify(payload),
-                { qos: 0, retain }
-            );
-        } catch (e) {}
-    }
-}
-
-async function initFirebase() {
-    initLocalBroadcast();
-    try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-            const firebaseConfig = JSON.parse(__firebase_config);
-            const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'audition-vocab-3d';
-            const appId = String(rawAppId).replace(/\//g, '_');
-            const app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
-
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                currentUser = cred.user;
+        // Nút Copy Link & Mở thử ĐT
+        document.getElementById('btn-copy-link').addEventListener('click', () => {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(joinUrl).then(() => showToast('📋 Đã chép link phòng! Gửi cho học sinh nhé.'))
+                    .catch(() => showToast(`Link: ${joinUrl}`));
             } else {
-                const cred = await signInAnonymously(auth);
-                currentUser = cred.user;
+                showToast(`Link: ${joinUrl}`);
             }
-
-            state.appId = appId;
-            roomNet.mode = 'firebase';
-            roomNet.connected = true;
-            setNetStatusUI('🟢 Đã kết nối phòng QR trực tuyến!', true);
-            return true;
-        }
-    } catch (err) {
-        console.warn('Firebase unavailable, switching to MQTT WSS:', err);
-    }
-
-    // Khi deploy lên Vercel.com (hoặc web tĩnh bất kỳ): tự động dùng Cloud MQTT WSS!
-    return await initMqttRealtime();
-}
-
-function getRoomRef(code) {
-    if (!db || !currentUser) return null;
-    try {
-        const safeAppId = String(state.appId || 'audition-vocab-3d').replace(/\//g, '_');
-        const safeCode = String(code || '0000').replace(/\//g, '_');
-        return doc(db, 'artifacts', safeAppId, 'public', 'data', 'audition_rooms', safeCode);
-    } catch (e) {
-        return null;
-    }
-}
-
-function buildHostRoomSnapshot(overrideStatus = null) {
-    const status = overrideStatus || (state.phase === 'MP_PLAY' ? 'playing' : 'waiting');
-    const words = state.phase === 'MP_PLAY' && state.mp.words.length > 0
-        ? state.mp.words
-        : state.words.slice(0, state.matchWordCount);
-
-    const serializeSlot = (rt) => ({
-        joined: Boolean(rt.ready),
-        isBot: Boolean(rt.isBot),
-        name: rt.ready ? rt.name : '',
-        charId: rt.charId || 'mimi',
-        score: rt.score || 0,
-        combo: rt.combo || 0,
-        maxCombo: rt.maxCombo || 0,
-        wordIndex: rt.wordIndex || 0,
-        typedCount: rt.typedCount || 0,
-        passCount: rt.passCount || 1,
-        finished: Boolean(rt.finished),
-        lastJudge: rt.lastJudge || '',
-        lastJudgeTs: rt.lastJudgeTs || 0,
-        perfectCount: rt.perfectCount || 0,
-        greatCount: rt.greatCount || 0,
-        goodCount: rt.goodCount || 0,
-        missCount: rt.missCount || 0
-    });
-
-    return {
-        roomCode: state.roomCode,
-        roomSid: state.roomSid,
-        status,
-        matchId: state.matchId,
-        bpm: state.bpm,
-        hintMode: state.hintMode,
-        words,
-        startedAt: Date.now(),
-        p1: serializeSlot(state.mp.p1),
-        p2: serializeSlot(state.mp.p2)
-    };
-}
-
-async function hostCreateOrSyncRoom(overrideStatus = null) {
-    const snap = buildHostRoomSnapshot(overrideStatus);
-    // Phát lên MQTT WSS (retain=true để điện thoại quét sau vẫn nhận ngay lập tức) + BroadcastChannel
-    publishNet('host', snap, true);
-
-    try {
-        const ref = getRoomRef(state.roomCode);
-        if (ref) await setDoc(ref, snap);
-    } catch (e) {}
-}
-
-function subscribeToRoom(code, onData) {
-    roomNet.onHostState = onData;
-    try {
-        const ref = getRoomRef(code);
-        if (!ref) return;
-        if (roomUnsub) roomUnsub();
-        roomUnsub = onSnapshot(ref, (snap) => {
-            if (snap.exists()) onData(snap.data());
-        }, (err) => {
-            console.warn('Room snapshot error:', err);
         });
-    } catch (e) {}
-}
+        document.getElementById('btn-open-student-tab').addEventListener('click', () => {
+            window.open(joinUrl, '_blank');
+        });
 
-async function studentSendJoin() {
-    const payload = {
-        type: 'join',
-        slot: state.student.slot,
-        name: state.student.name,
-        charId: state.student.charId,
-        ts: Date.now()
-    };
-    publishNet(state.student.slot, payload, false);
+        // Thêm Bot test nhanh 2 người
+        document.getElementById('btn-add-bots').addEventListener('click', () => {
+            if (!state.mp.p1.ready) {
+                state.mp.p1 = createPlayerRuntime('Mimi (Bot)', 'mimi');
+                state.mp.p1.ready = true; state.mp.p1.isBot = true;
+                setStageCharacter(0, 'mimi');
+            }
+            if (!state.mp.p2.ready) {
+                state.mp.p2 = createPlayerRuntime('Kaito (Bot)', 'kaito');
+                state.mp.p2.ready = true; state.mp.p2.isBot = true;
+                setStageCharacter(1, 'kaito');
+            }
+            updateLobbySlotsUI();
+            hostSyncRoom();
+            showToast('🤖 Đã thêm Bot sẵn sàng! Bấm "BẮT ĐẦU ĐẤU 2 NGƯỜI!" để xem chia đôi màn hình 3D.');
+        });
 
-    const ref = getRoomRef(state.roomCode);
-    if (ref) {
-        try {
-            await updateDoc(ref, {
-                [`${state.student.slot}.joined`]: true,
-                [`${state.student.slot}.name`]: state.student.name,
-                [`${state.student.slot}.charId`]: state.student.charId
+        // Chọn nhân vật Solo
+        document.querySelectorAll('#panel-mode-solo .char-card').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.soloChar = btn.dataset.char;
+                document.querySelectorAll('#panel-mode-solo .char-card').forEach(b => b.classList.toggle('selected', b === btn));
+                setStageCharacter(0, state.soloChar);
             });
-        } catch (e) {}
-    }
-}
-
-async function pushPlayerStateToFirebase(slot, rt) {
-    const payload = {
-        type: 'state',
-        slot,
-        matchId: state.student.lastMatchId,
-        score: rt.score,
-        combo: rt.combo,
-        maxCombo: rt.maxCombo,
-        wordIndex: rt.wordIndex,
-        typedCount: rt.typedCount,
-        passCount: rt.passCount,
-        finished: rt.finished,
-        lastJudge: rt.lastJudge,
-        lastJudgeTs: rt.lastJudgeTs,
-        perfectCount: rt.perfectCount,
-        greatCount: rt.greatCount,
-        goodCount: rt.goodCount,
-        missCount: rt.missCount
-    };
-    publishNet(slot, payload, false);
-
-    const ref = getRoomRef(state.roomCode);
-    if (!ref) return;
-    try {
-        await updateDoc(ref, {
-            [`${slot}.score`]: rt.score,
-            [`${slot}.combo`]: rt.combo,
-            [`${slot}.maxCombo`]: rt.maxCombo,
-            [`${slot}.wordIndex`]: rt.wordIndex,
-            [`${slot}.typedCount`]: rt.typedCount,
-            [`${slot}.passCount`]: rt.passCount,
-            [`${slot}.finished`]: rt.finished,
-            [`${slot}.lastJudge`]: rt.lastJudge,
-            [`${slot}.lastJudgeTs`]: rt.lastJudgeTs,
-            [`${slot}.perfectCount`]: rt.perfectCount,
-            [`${slot}.greatCount`]: rt.greatCount,
-            [`${slot}.goodCount`]: rt.goodCount,
-            [`${slot}.missCount`]: rt.missCount
         });
-    } catch (e) {}
-}
-// ... existing code ... -->
-// Xử lý khi kết thúc 1 lượt chạy thanh nhịp (giới hạn tối đa 3 lượt/từ!)
-function onBeatBarCompleted() {
-    state.barStartTime = performance.now();
 
-    if (state.phase === 'SOLO_PLAY') {
-        advancePassForRuntime(state.solo, state.words.slice(0, state.matchWordCount), 'solo');
-    } else if (state.phase === 'MP_PLAY') {
-        if (state.mp.p1.isBot) advancePassForRuntime(state.mp.p1, state.mp.words, 'p1');
-        if (state.mp.p2.isBot) advancePassForRuntime(state.mp.p2, state.mp.words, 'p2');
-    } else if (IS_STUDENT && state.student.roomStatus === 'playing') {
-        advancePassForRuntime(state.student.runtime, state.mp.words, 'student');
-    }
-}
-// ... existing code ... -->
-async function startMpMatch() {
-    if (!state.mp.p1.ready && !state.mp.p2.ready) {
-        return showToast('📱 Chưa có học sinh nào vào phòng! Hãy quét QR hoặc bấm "🤖 Thêm Bot / Test Nhanh"');
-    }
-    state.phase = 'MP_PLAY';
-    state.matchId = Date.now();
-    state.mp.words = state.words.slice(0, state.matchWordCount);
-
-    ['p1', 'p2'].forEach(k => {
-        const old = state.mp[k];
-        const fresh = createPlayerRuntime(old.ready ? old.name : 'Trống', old.charId);
-        fresh.ready = old.ready;
-        fresh.isBot = old.isBot;
-        if (!old.ready) fresh.finished = true;
-        fresh.botNextActionAt = performance.now() + 500 + Math.random() * 500;
-        state.mp[k] = fresh;
-    });
-
-    setStageCharacter(0, state.mp.p1.charId);
-    setStageCharacter(1, state.mp.p2.charId);
-
-    document.getElementById('lobby-overlay').classList.add('hidden');
-    document.getElementById('modal-summary').classList.add('hidden');
-    document.getElementById('mp-split-hud').classList.remove('hidden');
-    document.getElementById('hud-progress-pill').classList.remove('hidden');
-    document.getElementById('host-left-label').textContent = `PHÒNG #${state.roomCode}`;
-    document.getElementById('host-left-value').textContent = 'ĐANG ĐẤU 2P';
-
-    // Phát tín hiệu Bắt Đầu tới điện thoại học sinh qua MQTT WSS / BroadcastChannel / Firebase
-    await hostCreateOrSyncRoom('playing');
-
-    updateHostSplitUI();
-    await audio.startMusic();
-}
-
-function checkMpBothFinished() {
-    if (state.phase !== 'MP_PLAY') return;
-    const p1Done = !state.mp.p1.ready || state.mp.p1.finished;
-    const p2Done = !state.mp.p2.ready || state.mp.p2.finished;
-    if (p1Done && p2Done) {
-        finishMpMatch();
-    }
-}
-// ... existing code ... -->
-function stopToLobby() {
-    state.phase = 'LOBBY';
-    audio.stopMusic();
-    stopConfetti();
-    document.getElementById('solo-play-hud').classList.add('hidden');
-    document.getElementById('mp-split-hud').classList.add('hidden');
-    document.getElementById('hud-progress-pill').classList.add('hidden');
-    document.getElementById('modal-summary').classList.add('hidden');
-    document.getElementById('lobby-overlay').classList.remove('hidden');
-    document.getElementById('host-left-label').textContent = 'AUDITION 3D';
-    document.getElementById('host-left-value').textContent = 'SẴN SÀNG';
-    hostCreateOrSyncRoom('waiting');
-}
-// ... existing code ... -->
-function generateRoomQR() {
-    const baseUrl = window.location.href.split('?')[0].split('#')[0];
-    // Đường link siêu gọn (?r=XXXX&s=YYYY) giúp mã QR thưa, camera điện thoại quét cực nhanh
-    const joinUrl = `${baseUrl}?r=${state.roomCode}&s=${state.roomSid}`;
-    document.getElementById('room-code-display').textContent = `#${state.roomCode}`;
-    const qrBox = document.getElementById('qr-code-box');
-    qrBox.innerHTML = '';
-    if (typeof QRCode !== 'undefined') {
-        new QRCode(qrBox, {
-            text: joinUrl,
-            width: 148,
-            height: 148,
-            colorDark: '#0f172a',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel ? QRCode.CorrectLevel.M : undefined
+        // Nút bắt đầu / dừng / đấu lại
+        document.getElementById('btn-start-mp').addEventListener('click', startMpMatch);
+        document.getElementById('btn-start-solo').addEventListener('click', startSoloMatch);
+        document.getElementById('btn-solo-stop').addEventListener('click', stopToLobby);
+        document.getElementById('btn-mp-stop').addEventListener('click', stopToLobby);
+        document.getElementById('btn-summary-lobby').addEventListener('click', stopToLobby);
+        document.getElementById('btn-summary-replay').addEventListener('click', () => {
+            stopConfetti();
+            if (state.hostTab === 'solo') startSoloMatch();
+            else startMpMatch();
         });
-    }
-    return joinUrl;
-}
-// ... existing code ... -->
-    document.getElementById('btn-stu-join').addEventListener('click', async () => {
-        const name = document.getElementById('stu-name-input').value.trim();
-        if (!name) return showToast('⚠️ Nhập tên của bạn trước khi vào sàn nhé!');
-        await audio.init();
-        state.student.name = name;
-        state.student.joined = true;
-        state.student.acked = false;
-        state.student.runtime = createPlayerRuntime(name, state.student.charId);
 
-        await studentSendJoin();
-
-        document.getElementById('stu-wait-name').textContent = `${CHAR_INFO[state.student.charId].emoji} ${name}`;
-        document.getElementById('stu-join-view').classList.add('hidden');
-        document.getElementById('stu-wait-view').classList.remove('hidden');
-
-        // Tự động gửi lại gói tin tham gia mỗi 1.8 giây cho tới khi máy giáo viên xác nhận đã nhận
-        const retryTimer = setInterval(() => {
-            if (!state.student.joined || state.student.acked || state.student.roomStatus === 'playing') {
-                clearInterval(retryTimer);
-                return;
+        // Điều khiển Solo (bàn phím & nút Space & phát âm)
+        document.getElementById('btn-solo-space').addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (state.phase === 'SOLO_PLAY') {
+                evaluateSpaceForRuntime(state.solo, state.words.slice(0, state.matchWordCount), 'solo');
             }
-            studentSendJoin();
-        }, 1800);
-    });
+        });
+        document.getElementById('btn-solo-speak').addEventListener('click', () => {
+            const item = state.words[state.solo.wordIndex];
+            if (item) speakEnglishWord(item.word);
+        });
+        document.getElementById('btn-toggle-kb').addEventListener('click', () => {
+            document.getElementById('solo-virtual-kb').classList.toggle('hidden');
+        });
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            state.soundOn = !state.soundOn;
+            document.getElementById('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
+            if (audio.customEl) audio.customEl.muted = !state.soundOn;
+            showToast(state.soundOn ? '🔊 Đã bật âm thanh' : '🔇 Đã tắt âm thanh');
+        });
 
-    document.getElementById('btn-stu-space').addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        if (state.student.roomStatus === 'playing') {
-            evaluateSpaceForRuntime(state.student.runtime, state.mp.words, 'student');
-        }
-    });
+        window.addEventListener('keydown', (e) => {
+            if (state.phase !== 'SOLO_PLAY') return;
+            if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                evaluateSpaceForRuntime(state.solo, state.words.slice(0, state.matchWordCount), 'solo');
+            } else if (/^[a-zA-Z]$/.test(e.key)) {
+                handleLetterInputForRuntime(state.solo, state.words.slice(0, state.matchWordCount), e.key.toUpperCase(), 'solo');
+            }
+        });
 
-    // Hỏi trạng thái phòng hiện tại từ máy giáo viên ngay khi mở link
-    publishNet('hello', { type: 'hello', ts: Date.now() }, false);
+        // Modal đóng chung
+        document.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.add('hidden'));
+        });
 
-    // Lắng nghe phòng từ Giáo viên (hoạt động qua cả MQTT WSS, BroadcastChannel & Firebase)
-    subscribeToRoom(state.roomCode, (data) => {
-        if (!data) return;
-        if (!state.student.joined) {
-            document.getElementById('stu-p1-avail').textContent = data.p1 && data.p1.joined ? `Đã có: ${data.p1.name}` : 'Còn trống';
-            document.getElementById('stu-p2-avail').textContent = data.p2 && data.p2.joined ? `Đã có: ${data.p2.name}` : 'Còn trống';
+        // Modal Từ vựng
+        const vocabInput = document.getElementById('input-vocab-list');
+        const refreshVocabCount = () => {
+            const c = vocabInput.value.split('\n').map(l => l.trim()).filter(Boolean).length;
+            document.getElementById('vocab-line-count').textContent = `${c} từ`;
+        };
+        vocabInput.addEventListener('input', refreshVocabCount);
+
+        document.getElementById('btn-vocab').addEventListener('click', () => {
+            vocabInput.value = state.words.map(w => `${w.word} - ${w.meaning}`).join('\n');
+            document.getElementById('set-match-words').value = String(state.matchWordCount);
+            document.getElementById('set-hint-mode-v').value = state.hintMode;
+            refreshVocabCount();
+            document.getElementById('modal-vocab').classList.remove('hidden');
+        });
+
+        document.querySelectorAll('.pack-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.packKey = btn.dataset.pack;
+                vocabInput.value = VOCAB_PACKS[state.packKey].words.map(w => `${w.word} - ${w.meaning}`).join('\n');
+                refreshVocabCount();
+            });
+        });
+
+        document.getElementById('btn-save-vocab').addEventListener('click', () => {
+            const parsed = vocabInput.value.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+                const parts = line.split(/[-–:|]/);
+                const w = (parts[0] || '').trim().toUpperCase();
+                const m = (parts.slice(1).join('-') || w).trim();
+                return w ? { word: w, meaning: m } : null;
+            }).filter(Boolean);
+            if (parsed.length === 0) return showToast('⚠️ Hãy nhập ít nhất 1 từ vựng!');
+            state.words = parsed;
+            state.matchWordCount = Math.min(parseInt(document.getElementById('set-match-words').value, 10) || 10, parsed.length);
+            state.hintMode = document.getElementById('set-hint-mode-v').value;
+            updateLobbyBadges();
+            hostSyncRoom();
+            document.getElementById('modal-vocab').classList.add('hidden');
+            showToast(`✅ Đã lưu ${parsed.length} từ vựng!`);
+        });
+
+        // Modal Nạp Nhạc & BPM
+        const openMusicModal = () => {
+            document.getElementById('set-bpm-range').value = state.bpm;
+            document.getElementById('set-bpm-val').textContent = `${state.bpm} BPM`;
+            document.getElementById('set-auto-speak').checked = state.autoSpeak;
+            document.getElementById('modal-settings').classList.remove('hidden');
+        };
+        document.getElementById('btn-settings').addEventListener('click', openMusicModal);
+        document.getElementById('btn-music-quick').addEventListener('click', openMusicModal);
+
+        document.getElementById('set-bpm-range').addEventListener('input', (e) => {
+            document.getElementById('set-bpm-val').textContent = `${e.target.value} BPM`;
+        });
+        document.querySelectorAll('.bpm-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const v = btn.dataset.presetBpm;
+                document.getElementById('set-bpm-range').value = v;
+                document.getElementById('set-bpm-val').textContent = `${v} BPM`;
+            });
+        });
+
+        // Tap BPM đo nhịp bài hát
+        let tapTimes = [];
+        document.getElementById('btn-tap-bpm').addEventListener('click', () => {
+            const now = performance.now();
+            if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes = [];
+            tapTimes.push(now);
+            if (tapTimes.length > 6) tapTimes.shift();
+            if (tapTimes.length >= 2) {
+                let sum = 0;
+                for (let i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+                const bpm = Math.max(80, Math.min(160, Math.round(60000 / (sum / (tapTimes.length - 1)))));
+                document.getElementById('set-bpm-range').value = bpm;
+                document.getElementById('set-bpm-val').textContent = `${bpm} BPM`;
+            }
+        });
+
+        // Chọn file nhạc MP3/WAV
+        document.getElementById('input-custom-audio').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            audio.loadCustomFile(file);
+            document.getElementById('custom-music-status').textContent = `🎵 Đã nạp: ${file.name}`;
+            document.getElementById('btn-preview-audio').classList.remove('hidden');
+            document.getElementById('btn-clear-audio').classList.remove('hidden');
+            updateLobbyBadges();
+            showToast(`🎵 Đã nạp bài "${file.name}"!`);
+        });
+
+        document.getElementById('btn-preview-audio').addEventListener('click', () => {
+            if (!audio.customEl) return;
+            const btn = document.getElementById('btn-preview-audio');
+            if (audio.customEl.paused) {
+                audio.customEl.play().catch(() => {});
+                btn.textContent = '⏹ Dừng nghe';
+            } else {
+                audio.customEl.pause();
+                btn.textContent = '▶ Nghe thử';
+            }
+        });
+
+        document.getElementById('btn-clear-audio').addEventListener('click', () => {
+            audio.clearCustomFile();
+            document.getElementById('custom-music-status').textContent = '🎼 Đang dùng: Nhạc Dance-Pop có sẵn';
+            document.getElementById('btn-preview-audio').classList.add('hidden');
+            document.getElementById('btn-clear-audio').classList.add('hidden');
+            updateLobbyBadges();
+            showToast('↺ Đã quay về nhạc Dance-Pop mặc định');
+        });
+
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+            if (audio.customEl && state.phase === 'LOBBY') audio.customEl.pause();
+            state.bpm = parseInt(document.getElementById('set-bpm-range').value, 10) || 110;
+            state.autoSpeak = document.getElementById('set-auto-speak').checked;
+            updateLobbyBadges();
+            hostSyncRoom();
+            document.getElementById('modal-settings').classList.add('hidden');
+            showToast(`✅ Đã lưu tốc độ ${state.bpm} BPM!`);
+        });
+    }
+
+    // =========================================================================
+    // 10. KHỞI CHẠY ỨNG DỤNG
+    // =========================================================================
+    window.addEventListener('load', () => {
+        resizeConfetti();
+        if (IS_STUDENT) {
+            setupStudentMode();
         } else {
-            const myRemote = data[state.student.slot];
-            if (myRemote && myRemote.joined && myRemote.name === state.student.name) {
-                state.student.acked = true;
-                const ackEl = document.getElementById('stu-wait-ack');
-                if (ackEl) {
-                    ackEl.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-xs font-black text-emerald-300';
-                    ackEl.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span> Máy giáo viên đã nhận kết nối!';
-                }
-            }
+            setupHostMode();
         }
-        if (data.bpm) state.bpm = data.bpm;
-        if (data.hintMode) state.hintMode = data.hintMode;
-        if (Array.isArray(data.words) && data.words.length > 0) state.mp.words = data.words;
-
-        if (state.student.joined && data.status === 'playing' && data.matchId && data.matchId !== state.student.lastMatchId) {
-            state.student.lastMatchId = data.matchId;
-            state.student.roomStatus = 'playing';
-            state.student.runtime = createPlayerRuntime(state.student.name, state.student.charId);
-            document.getElementById('stu-wait-view').classList.add('hidden');
-            document.getElementById('stu-done-view').classList.add('hidden');
-            document.getElementById('stu-play-view').classList.remove('hidden');
-            updateStudentPlayUI();
-            audio.startMusic();
-        } else if (state.student.joined && data.status === 'waiting' && state.student.roomStatus === 'playing') {
-            state.student.roomStatus = 'waiting';
-            audio.stopMusic();
-            document.getElementById('stu-play-view').classList.add('hidden');
-            document.getElementById('stu-done-view').classList.add('hidden');
-            document.getElementById('stu-wait-view').classList.remove('hidden');
-        }
+        initRealtimeChannels();
+        lastAnimTime = performance.now();
+        requestAnimationFrame(mainLoop);
     });
-}
-
-// Khởi tạo sự kiện cho Màn hình Giáo Viên (Host)
-function setupHostEvents() {
-    const joinUrl = generateRoomQR();
-
-    // Hàm dùng chung để áp dụng trạng thái từ học sinh (Firebase hoặc MQTT WSS / BroadcastChannel)
-    const applyRemotePlayerState = (k, remote) => {
-        const idx = k === 'p1' ? 0 : 1;
-        const local = state.mp[k];
-        if (!remote) return;
-
-        if (remote.joined && !remote.isBot) {
-            const isNewJoin = !local.ready || local.isBot || local.name !== remote.name;
-            local.ready = true;
-            local.isBot = false;
-            if (remote.name) local.name = remote.name;
-            if (remote.charId) {
-                local.charId = remote.charId;
-                setStageCharacter(idx, remote.charId);
-            }
-            state.mp.useBots = Boolean((state.mp.p1.ready && state.mp.p1.isBot) || (state.mp.p2.ready && state.mp.p2.isBot));
-            if (isNewJoin) {
-                audio.playKeyOk(4);
-                showToast(`📱 ${local.name} đã kết nối vào vị trí ${k === 'p1' ? 'P1 (Trái)' : 'P2 (Phải)'}!`);
-            }
-        }
-
-        if (state.phase === 'MP_PLAY' && !local.isBot) {
-            const prevJudgeTs = local.lastJudgeTs;
-            if (typeof remote.score === 'number') local.score = remote.score;
-            if (typeof remote.combo === 'number') local.combo = remote.combo;
-            if (typeof remote.maxCombo === 'number') local.maxCombo = remote.maxCombo;
-            if (typeof remote.wordIndex === 'number') local.wordIndex = remote.wordIndex;
-            if (typeof remote.typedCount === 'number') local.typedCount = remote.typedCount;
-            if (typeof remote.passCount === 'number') local.passCount = remote.passCount;
-            if (typeof remote.finished === 'boolean') local.finished = remote.finished;
-            if (typeof remote.perfectCount === 'number') local.perfectCount = remote.perfectCount;
-            if (typeof remote.greatCount === 'number') local.greatCount = remote.greatCount;
-            if (typeof remote.goodCount === 'number') local.goodCount = remote.goodCount;
-            if (typeof remote.missCount === 'number') local.missCount = remote.missCount;
-
-            if (remote.lastJudgeTs && remote.lastJudgeTs !== prevJudgeTs) {
-                local.lastJudgeTs = remote.lastJudgeTs;
-                local.lastJudge = remote.lastJudge;
-                if (remote.lastJudge === 'PERFECT') { local.specialMove = 'spin'; local.specialTimer = 1.25; spawnStageBurst(idx, 0xfacc15, 20); }
-                else if (remote.lastJudge === 'GREAT' || remote.lastJudge === 'GOOD') { local.specialMove = 'jump'; local.specialTimer = 1.0; spawnStageBurst(idx, 0x38bdf8, 12); }
-                else { local.specialMove = 'stumble'; local.specialTimer = 0.8; }
-                showJudgeIn(document.getElementById(`mp-${k}-judge`), document.getElementById(`mp-${k}-judge-word`), document.getElementById(`mp-${k}-judge-sub`), remote.lastJudge, local.combo);
-            }
-            updateHostSplitUI();
-            checkMpBothFinished();
-        }
-
-        if (state.phase === 'LOBBY') updateLobbySlotsUI();
-    };
-
-    // Lắng nghe tin nhắn trực tiếp từ Điện thoại qua MQTT WSS & BroadcastChannel
-    roomNet.onStudentMsg = (channel, msg) => {
-        if (!msg) return;
-        if (channel === 'hello' || msg.type === 'hello') {
-            // Điện thoại vừa mở link QR -> gửi ngay trạng thái phòng hiện tại
-            hostCreateOrSyncRoom();
-            return;
-        }
-        const slot = msg.slot || channel;
-        if (slot !== 'p1' && slot !== 'p2') return;
-
-        if (msg.type === 'join') {
-            applyRemotePlayerState(slot, { joined: true, isBot: false, name: msg.name, charId: msg.charId });
-            // Gửi ngay bản xác nhận về điện thoại để hiện "Máy giáo viên đã nhận kết nối!"
-            hostCreateOrSyncRoom();
-        } else if (msg.type === 'state') {
-            if (msg.matchId && state.matchId && msg.matchId !== state.matchId) return;
-            applyRemotePlayerState(slot, msg);
-        }
-    };
-
-    // Lắng nghe dự phòng qua Firebase nếu đang chạy trong Sandbox
-    subscribeToRoom(state.roomCode, (data) => {
-        if (!data || roomNet.mode !== 'firebase') return;
-        ['p1', 'p2'].forEach((k) => {
-            if (data[k] && data[k].joined) applyRemotePlayerState(k, data[k]);
-        });
-    });
-// ... existing code ... -->
+})();
+</script>
+</body>
+</html>
