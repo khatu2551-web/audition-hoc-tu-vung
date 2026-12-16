@@ -264,7 +264,7 @@
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.85)) drop-shadow(0 4px 0 #064e3b);
         }
-        .judge-bad {
+        .judge-ok, .judge-bad {
             background: linear-gradient(180deg, #ffedd5 0%, #fb923c 60%, #c2410c 100%);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.85)) drop-shadow(0 4px 0 #7c2d12);
@@ -397,6 +397,7 @@
             <!-- Góc phải: Các nút điều khiển -->
             <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
                 <button id="btn-toggle-kb" class="neon-btn au-pill w-10 h-10 rounded-full flex items-center justify-center text-base" title="Bật/Tắt bàn phím ảo (Solo)">⌨️</button>
+                <button id="btn-cheer" class="neon-btn au-pill w-10 h-10 rounded-full flex items-center justify-center text-base" title="Bấm tiếng cổ vũ & vỗ tay">👏</button>
                 <button id="btn-sound" class="neon-btn au-pill w-10 h-10 rounded-full flex items-center justify-center text-base" title="Bật/Tắt nhạc & âm thanh">🔊</button>
                 <button id="btn-music-quick" class="neon-btn au-pill px-3 h-10 rounded-full flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-pink-200" title="Tự nạp nhạc MP3/WAV & Tap BPM">
                     <span>🎵</span><span class="hidden sm:inline">Nạp nhạc</span>
@@ -753,9 +754,12 @@
                     <span id="stu-pass-text" class="text-[11px] font-black text-cyan-200">Lượt 1/3</span>
                     <div id="stu-pass-dots" class="flex gap-1"><span class="pass-dot"></span><span class="pass-dot"></span><span class="pass-dot"></span></div>
                 </div>
-                <div class="text-right">
-                    <div id="stu-hud-score" class="font-cyber text-base font-black text-yellow-300 leading-none">0</div>
-                    <div id="stu-hud-combo" class="text-[10px] font-extrabold text-pink-300">COMBO 0</div>
+                <div class="flex items-center gap-2">
+                    <div class="text-right">
+                        <div id="stu-hud-score" class="font-cyber text-base font-black text-yellow-300 leading-none">0</div>
+                        <div id="stu-hud-combo" class="text-[10px] font-extrabold text-pink-300">COMBO 0</div>
+                    </div>
+                    <button id="btn-stu-sound" class="neon-btn w-8 h-8 rounded-full bg-white/10 border border-purple-400/60 flex items-center justify-center text-sm" title="Bật/Tắt âm thanh">🔊</button>
                 </div>
             </div>
 
@@ -928,72 +932,23 @@
 <script>
 (() => {
     // =========================================================================
-    // 1. KHO TỪ VỰNG, CẤU HÌNH NHÂN VẬT CHIBI 3D & TRẠNG THÁI CHUNG
+    // 1. CẤU HÌNH CƠ BẢN, BỘ TỪ VỰNG, NHÂN VẬT CHIBI & TRẠNG THÁI GAME
     // =========================================================================
-    const VOCAB_PACKS = {
-        food: {
-            title: '🍳 Đồ ăn & Nấu nướng',
-            words: [
-                { word: 'COOKING OIL', meaning: 'Dầu ăn' },
-                { word: 'ROAST CHICKEN', meaning: 'Gà quay' },
-                { word: 'FRIED RICE', meaning: 'Cơm chiên' },
-                { word: 'NOODLE SOUP', meaning: 'Phở / Mì nước' },
-                { word: 'FRESH SALAD', meaning: 'Rau trộn tươi' },
-                { word: 'APPLE PIE', meaning: 'Bánh táo' },
-                { word: 'GREEN TEA', meaning: 'Trà xanh' },
-                { word: 'SWEET CAKE', meaning: 'Bánh ngọt' },
-                { word: 'HOT COFFEE', meaning: 'Cà phê nóng' },
-                { word: 'SPRING ROLL', meaning: 'Chả giò / Nem rán' },
-                { word: 'BEEF STEAK', meaning: 'Bò bít tết' },
-                { word: 'FRUIT JUICE', meaning: 'Nước ép trái cây' }
-            ]
-        },
-        animals: {
-            title: '🐾 Thế giới Động vật',
-            words: [
-                { word: 'ELEPHANT', meaning: 'Con voi' },
-                { word: 'KANGAROO', meaning: 'Chuột túi' },
-                { word: 'DOLPHIN', meaning: 'Cá heo' },
-                { word: 'PENGUIN', meaning: 'Chim cánh cụt' },
-                { word: 'BUTTERFLY', meaning: 'Con bướm' },
-                { word: 'GIRAFFE', meaning: 'Hươu cao cổ' },
-                { word: 'SQUIRREL', meaning: 'Con sóc' },
-                { word: 'CROCODILE', meaning: 'Cá sấu' },
-                { word: 'FLAMINGO', meaning: 'Chim hồng hạc' },
-                { word: 'HEDGEHOG', meaning: 'Con nhím' }
-            ]
-        },
-        school: {
-            title: '🏫 Trường học & Lớp',
-            words: [
-                { word: 'CLASSROOM', meaning: 'Phòng học' },
-                { word: 'NOTEBOOK', meaning: 'Quyển vở' },
-                { word: 'BACKPACK', meaning: 'Ba lô đi học' },
-                { word: 'HOMEWORK', meaning: 'Bài tập về nhà' },
-                { word: 'BLACKBOARD', meaning: 'Bảng đen' },
-                { word: 'TEXTBOOK', meaning: 'Sách giáo khoa' },
-                { word: 'LIBRARY', meaning: 'Thư viện' },
-                { word: 'CHEMISTRY', meaning: 'Môn Hóa học' },
-                { word: 'GEOGRAPHY', meaning: 'Môn Địa lý' },
-                { word: 'PLAYGROUND', meaning: 'Sân trường' }
-            ]
-        },
-        travel: {
-            title: '✈️ Du lịch & Khám phá',
-            words: [
-                { word: 'AIRPORT', meaning: 'Sân bay' },
-                { word: 'PASSPORT', meaning: 'Hộ chiếu' },
-                { word: 'SUITCASE', meaning: 'Va li du lịch' },
-                { word: 'MOUNTAIN', meaning: 'Ngọn núi' },
-                { word: 'WATERFALL', meaning: 'Thác nước' },
-                { word: 'ADVENTURE', meaning: 'Chuyến phiêu lưu' },
-                { word: 'CAMPING', meaning: 'Cắm trại' },
-                { word: 'ISLAND', meaning: 'Hòn đảo' },
-                { word: 'SOUVENIR', meaning: 'Quà lưu niệm' },
-                { word: 'MAP GUIDE', meaning: 'Bản đồ chỉ dẫn' }
-            ]
+    const URL_PARAMS = new URLSearchParams(window.location.search);
+    const PARAM_ROOM = (URL_PARAMS.get('r') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const PARAM_SID = (URL_PARAMS.get('s') || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    const IS_STUDENT = Boolean(PARAM_ROOM);
+
+    const MAX_PASSES = 3;
+    const SWEET_CENTER = 0.79;
+
+    function randomCode(len, alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') {
+        let out = '';
+        for (let i = 0; i < len; i++) {
+            out += alphabet[Math.floor(Math.random() * alphabet.length)];
         }
-    };
+        return out;
+    }
 
     const CHAR_INFO = {
         mimi:  { name: 'Mimi',  emoji: '🧸', desc: 'Áo vàng búi tóc' },
@@ -1002,17 +957,78 @@
         leo:   { name: 'Leo',   emoji: '⚡', desc: 'Áo xanh năng động' }
     };
 
-    const MAX_PASSES = 3;
-    const SWEET_CENTER = 0.79;
+    const VOCAB_PACKS = {
+        food: {
+            title: '🍳 Đồ ăn & Nấu nướng',
+            words: [
+                { word: 'COOKING OIL', meaning: 'Dầu ăn' },
+                { word: 'ROAST CHICKEN', meaning: 'Gà quay' },
+                { word: 'FRIED EGG', meaning: 'Trứng chiên' },
+                { word: 'NOODLE SOUP', meaning: 'Phở / Mì nước' },
+                { word: 'SPRING ROLL', meaning: 'Nem rán / Chả giò' },
+                { word: 'FRUIT SALAD', meaning: 'Salad trái cây' },
+                { word: 'ICE CREAM', meaning: 'Kem lạnh' },
+                { word: 'MILK TEA', meaning: 'Trà sữa' },
+                { word: 'ORANGE JUICE', meaning: 'Nước ép cam' },
+                { word: 'CHOCOLATE', meaning: 'Sô-cô-la' },
+                { word: 'SANDWICH', meaning: 'Bánh mì kẹp' },
+                { word: 'PANCAKE', meaning: 'Bánh kếp' }
+            ]
+        },
+        animals: {
+            title: '🐾 Thế giới Động vật',
+            words: [
+                { word: 'ELEPHANT', meaning: 'Con voi' },
+                { word: 'GIRAFFE', meaning: 'Hươu cao cổ' },
+                { word: 'DOLPHIN', meaning: 'Cá heo' },
+                { word: 'PENGUIN', meaning: 'Chim cánh cụt' },
+                { word: 'KANGAROO', meaning: 'Chuột túi' },
+                { word: 'BUTTERFLY', meaning: 'Con bướm' },
+                { word: 'SQUIRREL', meaning: 'Con sóc' },
+                { word: 'CROCODILE', meaning: 'Cá sấu' },
+                { word: 'FLAMINGO', meaning: 'Chim hồng hạc' },
+                { word: 'HEDGEHOG', meaning: 'Con nhím' },
+                { word: 'PANDA', meaning: 'Gấu trúc' },
+                { word: 'TIGER', meaning: 'Con hổ' }
+            ]
+        },
+        school: {
+            title: '🏫 Trường học & Lớp',
+            words: [
+                { word: 'CLASSROOM', meaning: 'Phòng học' },
+                { word: 'NOTEBOOK', meaning: 'Quyển vở' },
+                { word: 'BACKPACK', meaning: 'Cặp sách / Ba lô' },
+                { word: 'HOMEWORK', meaning: 'Bài tập về nhà' },
+                { word: 'BLACKBOARD', meaning: 'Bảng đen' },
+                { word: 'LIBRARY', meaning: 'Thư viện' },
+                { word: 'TEACHER', meaning: 'Giáo viên' },
+                { word: 'STUDENT', meaning: 'Học sinh' },
+                { word: 'DICTIONARY', meaning: 'Từ điển' },
+                { word: 'PLAYGROUND', meaning: 'Sân chơi trường' },
+                { word: 'SCIENCE', meaning: 'Môn Khoa học' },
+                { word: 'ENGLISH', meaning: 'Môn Tiếng Anh' }
+            ]
+        },
+        travel: {
+            title: '✈️ Du lịch & Khám phá',
+            words: [
+                { word: 'AIRPORT', meaning: 'Sân bay' },
+                { word: 'PASSPORT', meaning: 'Hộ chiếu' },
+                { word: 'SUITCASE', meaning: 'Va-li hành lý' },
+                { word: 'MOUNTAIN', meaning: 'Ngọn núi' },
+                { word: 'ISLAND', meaning: 'Hòn đảo' },
+                { word: 'COMPASS', meaning: 'La bàn' },
+                { word: 'TICKET', meaning: 'Vé tàu / máy bay' },
+                { word: 'HOTEL', meaning: 'Khách sạn' },
+                { word: 'BEACH', meaning: 'Bãi biển' },
+                { word: 'CAMERA', meaning: 'Máy ảnh' },
+                { word: 'ADVENTURE', meaning: 'Chuyến phiêu lưu' },
+                { word: 'SOUVENIR', meaning: 'Quà lưu niệm' }
+            ]
+        }
+    };
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const PARAM_ROOM = urlParams.get('r') || urlParams.get('room');
-    const PARAM_SID = urlParams.get('s') || urlParams.get('sid');
-    const IS_STUDENT = Boolean(PARAM_ROOM);
-    const INITIAL_ROOM = PARAM_ROOM || String(Math.floor(1000 + Math.random() * 9000));
-    const INITIAL_SID = PARAM_SID || Math.random().toString(36).slice(2, 6);
-
-    function createPlayerRuntime(name = '', charId = 'mimi') {
+    function createPlayerRuntime(name = 'Người chơi', charId = 'mimi') {
         return {
             name,
             charId,
@@ -1033,36 +1049,32 @@
             goodCount: 0,
             badCount: 0,
             missCount: 0,
-            specialMove: 'none',
+            specialMove: '',
             specialTimer: 0,
             botNextActionAt: 0
         };
     }
 
     const state = {
-        role: IS_STUDENT ? 'student' : 'host',
-        roomCode: INITIAL_ROOM,
-        roomSid: INITIAL_SID,
-        matchId: 0,
-        hostTab: 'qr', // qr | solo
+        roomCode: PARAM_ROOM || randomCode(4),
+        roomSid: PARAM_SID || randomCode(4, 'abcdefghjkmnpqrstuvwxyz23456789'),
+        hostTab: 'qr',
         phase: 'LOBBY', // LOBBY | SOLO_PLAY | MP_PLAY | SUMMARY
+        matchId: 0,
         bpm: 110,
         hintMode: 'show',
         autoSpeak: true,
         soundOn: true,
-        matchWordCount: 10,
-        packKey: 'food',
-        words: [...VOCAB_PACKS.food.words],
         customAudioName: '',
-        barProgress: 0,
-        barStartTime: performance.now(),
-        beatPulse: 0,
+        packKey: 'food',
+        words: VOCAB_PACKS.food.words.map(w => ({ ...w })),
+        matchWordCount: 10,
         soloChar: 'mimi',
         solo: createPlayerRuntime('Người chơi', 'mimi'),
         mp: {
-            words: [...VOCAB_PACKS.food.words.slice(0, 10)],
-            p1: createPlayerRuntime('Mimi', 'mimi'),
-            p2: createPlayerRuntime('Kaito', 'kaito')
+            words: [],
+            p1: createPlayerRuntime('Người chơi 1', 'mimi'),
+            p2: createPlayerRuntime('Người chơi 2', 'kaito')
         },
         student: {
             slot: 'p1',
@@ -1070,195 +1082,197 @@
             charId: 'mimi',
             joined: false,
             acked: false,
-            lastMatchId: 0,
             roomStatus: 'waiting',
-            runtime: createPlayerRuntime('', 'mimi')
-        }
+            lastMatchId: 0,
+            runtime: createPlayerRuntime('Học sinh', 'mimi')
+        },
+        barStartTime: 0,
+        barProgress: 0,
+        beatPulse: 0
     };
 
     // =========================================================================
-    // 2. KẾT NỐI ĐA KÊNH SIÊU NHANH CHO VERCEL (HTTPS/SSE PORT 443 + MQTT + BC)
+    // 2. KẾT NỐI THỜI GIAN THỰC ĐA KÊNH (HTTPS/SSE CỔNG 443 + MQTT WSS + BC)
     // =========================================================================
     const roomNet = {
-        ntfyTopic: `au3d_vn_${INITIAL_ROOM}_${INITIAL_SID}`,
-        mqttPrefix: `au3d_vn/room/${INITIAL_ROOM}_${INITIAL_SID}`,
-        ntfyES: null,
-        mqttClient: null,
+        clientId: randomCode(8, 'abcdefghijklmnopqrstuvwxyz0123456789'),
         bc: null,
-        ntfyReady: false,
-        mqttReady: false,
+        sse: null,
+        mqttClient: null,
+        online: false,
         seenIds: new Set(),
         onHostState: null,
         onStudentMsg: null
     };
 
-    function markNetStatus(text, ok) {
-        const h = document.getElementById('net-status-host');
-        const s = document.getElementById('net-status-stu');
-        if (h) {
-            h.textContent = text;
-            h.className = `text-[10px] font-bold mt-1.5 ${ok ? 'text-emerald-300' : 'text-amber-300'}`;
+    function getNetTopic() {
+        return `au3d_v2_${state.roomCode}_${state.roomSid}`;
+    }
+
+    function setNetStatusUI(connected, label) {
+        const hostEl = document.getElementById('net-status-host');
+        const stuEl = document.getElementById('net-status-stu');
+        if (hostEl) {
+            hostEl.textContent = label;
+            hostEl.className = `text-[10px] font-bold mt-1.5 ${connected ? 'text-emerald-300' : 'text-amber-300'}`;
         }
-        if (s) {
-            s.textContent = text;
-            s.className = `text-[11px] font-extrabold mt-1.5 ${ok ? 'text-emerald-300' : 'text-amber-300'}`;
+        if (stuEl) {
+            stuEl.textContent = label;
+            stuEl.className = `text-[11px] font-extrabold mt-1.5 ${connected ? 'text-emerald-300' : 'text-amber-300'}`;
         }
     }
 
-    function dispatchIncoming(envelope) {
-        if (!envelope || !envelope.ch || !envelope.payload) return;
-        if (envelope.id) {
-            if (roomNet.seenIds.has(envelope.id)) return;
-            roomNet.seenIds.add(envelope.id);
+    function markChannelOnline(sourceName) {
+        const firstTime = !roomNet.online;
+        roomNet.online = true;
+        if (IS_STUDENT) {
+            setNetStatusUI(true, `🟢 Đã kết nối phòng #${state.roomCode}!`);
+            if (firstTime) {
+                sendNet('hello', { type: 'hello', ts: Date.now() }, false);
+            }
+        } else {
+            setNetStatusUI(true, `🟢 Phòng QR trực tuyến sẵn sàng! (${sourceName})`);
+            if (firstTime) {
+                hostSyncRoom();
+            }
+        }
+    }
+
+    function dispatchIncomingEnvelope(env) {
+        if (!env || typeof env !== 'object') return;
+        if (env.sender === roomNet.clientId) return;
+        if (env.id) {
+            if (roomNet.seenIds.has(env.id)) return;
+            roomNet.seenIds.add(env.id);
             if (roomNet.seenIds.size > 400) {
                 const firstKey = roomNet.seenIds.values().next().value;
                 roomNet.seenIds.delete(firstKey);
             }
         }
-        if (envelope.ch === 'host' && roomNet.onHostState) {
-            roomNet.onHostState(envelope.payload);
-        } else if ((envelope.ch === 'p1' || envelope.ch === 'p2' || envelope.ch === 'hello') && roomNet.onStudentMsg) {
-            roomNet.onStudentMsg(envelope.ch, envelope.payload);
+
+        if (env.ch === 'host') {
+            if (typeof roomNet.onHostState === 'function') {
+                roomNet.onHostState(env.payload);
+            }
+        } else {
+            if (typeof roomNet.onStudentMsg === 'function') {
+                roomNet.onStudentMsg(env.ch, env.payload);
+            }
         }
     }
 
-    function sendNet(ch, payload, retainMqtt = false) {
-        const envelope = {
-            id: `${state.role[0]}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+    function sendNet(ch, payload, retain = false) {
+        const env = {
+            id: `${roomNet.clientId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            sender: roomNet.clientId,
             ch,
             payload
         };
-        const raw = JSON.stringify(envelope);
+        const raw = JSON.stringify(env);
+        const topic = getNetTopic();
 
-        // Kênh 1: BroadcastChannel (siêu tốc nếu mở 2 tab cùng máy tính)
-        if (roomNet.bc) {
-            try { roomNet.bc.postMessage(envelope); } catch (e) {}
-        }
-
-        // Kênh 2: HTTPS POST cổng 443 qua ntfy.sh (chạy mượt trên Vercel, 4G, Wi-Fi trường học)
+        // Kênh 1: BroadcastChannel nội bộ cùng trình duyệt (độ trễ ~1ms)
         try {
-            fetch(`https://ntfy.sh/${roomNet.ntfyTopic}`, {
+            if (roomNet.bc) roomNet.bc.postMessage(env);
+        } catch (e) {}
+
+        // Kênh 2: HTTPS cổng 443 qua ntfy.sh (đi xuyên qua mọi mạng 4G/Wi-Fi trường học)
+        try {
+            fetch(`https://ntfy.sh/${topic}`, {
                 method: 'POST',
-                body: raw
+                body: raw,
+                headers: { 'Content-Type': 'text/plain' }
             }).catch(() => {});
         } catch (e) {}
 
-        // Kênh 3: Cloud MQTT WSS song song (tăng tốc độ đồng bộ tức thì)
-        if (roomNet.mqttClient && roomNet.mqttReady) {
-            try {
-                roomNet.mqttClient.publish(`${roomNet.mqttPrefix}/${ch}`, raw, { qos: 0, retain: retainMqtt });
-            } catch (e) {}
-        }
+        // Kênh 3: MQTT WSS dự phòng song song
+        try {
+            if (roomNet.mqttClient && roomNet.mqttClient.connected) {
+                roomNet.mqttClient.publish(`audition3d/${topic}/${ch}`, raw, { qos: 0, retain });
+            }
+        } catch (e) {}
     }
 
     function initRealtimeChannels() {
-        // 1. BroadcastChannel nội bộ cùng trình duyệt
+        const topic = getNetTopic();
+
+        // 1. Khởi tạo BroadcastChannel cho cùng trình duyệt (nút "Mở thử ĐT")
         try {
             if (typeof BroadcastChannel !== 'undefined') {
-                roomNet.bc = new BroadcastChannel(`au3d_bc_${state.roomCode}_${state.roomSid}`);
-                roomNet.bc.onmessage = (ev) => dispatchIncoming(ev.data);
+                roomNet.bc = new BroadcastChannel(topic);
+                roomNet.bc.onmessage = (e) => dispatchIncomingEnvelope(e.data);
             }
         } catch (e) {}
 
-        // 2. Kênh chính: HTTPS EventSource (SSE) cổng 443 qua ntfy.sh (không bao giờ bị chặn cổng!)
+        // 2. Kết nối HTTPS/SSE cổng 443 qua ntfy.sh
         try {
-            const es = new EventSource(`https://ntfy.sh/${roomNet.ntfyTopic}/sse?since=10m`);
-            roomNet.ntfyES = es;
-
-            es.onopen = () => {
-                roomNet.ntfyReady = true;
-                markNetStatus(
-                    state.role === 'host'
-                        ? '🟢 Phòng QR trực tuyến sẵn sàng! Quét mã để vào.'
-                        : '🟢 Đã kết nối phòng! Nhập tên và bấm Vào Sàn.',
-                    true
-                );
-                if (state.role === 'host') {
-                    hostSyncRoom();
-                } else {
-                    sendNet('hello', { type: 'hello', ts: Date.now() });
-                    if (state.student.joined) studentSendJoin();
-                }
-            };
-
-            es.onmessage = (ev) => {
-                try {
-                    const outer = JSON.parse(ev.data);
-                    if (outer && outer.event === 'message' && outer.message) {
-                        const envelope = JSON.parse(outer.message);
-                        dispatchIncoming(envelope);
-                    }
-                } catch (e) {}
-            };
-
-            es.onerror = () => {
-                if (!roomNet.mqttReady && !roomNet.ntfyReady) {
-                    markNetStatus('🔄 Đang thử kênh dự phòng...', false);
-                }
-            };
+            if (typeof EventSource !== 'undefined') {
+                const es = new EventSource(`https://ntfy.sh/${topic}/sse`);
+                roomNet.sse = es;
+                es.onopen = () => markChannelOnline('HTTPS');
+                es.onmessage = (e) => {
+                    try {
+                        const wrapper = JSON.parse(e.data);
+                        if (!wrapper || !wrapper.message) return;
+                        const env = JSON.parse(wrapper.message);
+                        dispatchIncomingEnvelope(env);
+                    } catch (err) {}
+                };
+            }
         } catch (e) {}
 
-        // 3. Kênh song song: MQTT WSS (EMQX -> HiveMQ)
-        if (typeof window.mqtt !== 'undefined') {
-            const brokers = [
-                'wss://broker.emqx.io:8084/mqtt',
-                'wss://broker.hivemq.com:8884/mqtt'
-            ];
-            let bIdx = 0;
-
-            const tryMqtt = () => {
-                if (bIdx >= brokers.length) return;
-                try {
-                    const client = window.mqtt.connect(brokers[bIdx], {
-                        clientId: `au3d_${state.role}_${state.roomCode}_${Math.random().toString(16).slice(2, 7)}`,
+        // 3. Kết nối MQTT WSS song song (EMQX -> dự phòng HiveMQ)
+        try {
+            if (typeof mqtt !== 'undefined') {
+                const connectBroker = (url, fallbackUrl) => {
+                    const client = mqtt.connect(url, {
+                        clientId: `au3d_${roomNet.clientId}_${Math.random().toString(16).slice(2, 6)}`,
                         clean: true,
                         connectTimeout: 5000,
                         reconnectPeriod: 4000
                     });
                     roomNet.mqttClient = client;
 
-                    const fallbackT = setTimeout(() => {
-                        if (!roomNet.mqttReady && bIdx + 1 < brokers.length) {
-                            try { client.end(true); } catch (e) {}
-                            bIdx++;
-                            tryMqtt();
-                        }
-                    }, 5500);
-
                     client.on('connect', () => {
-                        clearTimeout(fallbackT);
-                        roomNet.mqttReady = true;
-                        const topicSub = state.role === 'host'
-                            ? `${roomNet.mqttPrefix}/+`
-                            : `${roomNet.mqttPrefix}/host`;
-                        client.subscribe(topicSub, { qos: 0 }, () => {
-                            markNetStatus(
-                                state.role === 'host'
-                                    ? '🟢 Phòng QR trực tuyến sẵn sàng! Quét mã để vào.'
-                                    : '🟢 Đã kết nối phòng! Nhập tên và bấm Vào Sàn.',
-                                true
-                            );
-                            if (state.role === 'host') hostSyncRoom();
-                            else {
-                                sendNet('hello', { type: 'hello', ts: Date.now() });
-                                if (state.student.joined) studentSendJoin();
-                            }
+                        client.subscribe(`audition3d/${topic}/#`, () => {
+                            markChannelOnline('Cloud');
                         });
                     });
 
-                    client.on('message', (_topic, buf) => {
+                    client.on('message', (_t, msgBuf) => {
                         try {
-                            dispatchIncoming(JSON.parse(buf.toString()));
-                        } catch (e) {}
+                            const env = JSON.parse(msgBuf.toString());
+                            dispatchIncomingEnvelope(env);
+                        } catch (err) {}
                     });
-                } catch (e) {}
-            };
-            tryMqtt();
-        }
+
+                    let failedOnce = false;
+                    client.on('error', () => {
+                        if (!failedOnce && fallbackUrl && !client.connected) {
+                            failedOnce = true;
+                            try { client.end(true); } catch (e) {}
+                            connectBroker(fallbackUrl, null);
+                        }
+                    });
+                };
+                connectBroker('wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt');
+            }
+        } catch (e) {}
+
+        // Tránh treo trạng thái nếu mạng trường bị chặn hoặc đang chạy chế độ cục bộ
+        setTimeout(() => {
+            if (!roomNet.online) {
+                setNetStatusUI(true, IS_STUDENT
+                    ? `🟢 Sẵn sàng kết nối phòng #${state.roomCode}`
+                    : '🟢 Sẵn sàng (QR trực tuyến & nội bộ)');
+                if (IS_STUDENT) sendNet('hello', { type: 'hello', ts: Date.now() }, false);
+                else hostSyncRoom();
+            }
+        }, 2500);
     }
 
     // =========================================================================
-    // 3. HỆ THỐNG ÂM THANH AUDITION (TIẾNG "TÁCH!", NHẠC DANCE-POP & NẠP MP3)
+    // 3. HỆ THỐNG ÂM THANH AUDITION (WEB AUDIO SFX ĐỘ TRỄ 0MS + NHẠC NỀN & MP3)
     // =========================================================================
     class AuditionAudio {
         constructor() {
@@ -1273,12 +1287,15 @@
             this.freqData = null;
             this.sourceConnected = false;
 
+            // Bộ phát SFX Web Audio API riêng (to, rõ, không trễ trên iOS/Android & PC)
+            this.sfxCtx = null;
+            this.sfxMaster = null;
+            this.noiseBuffer = null;
+
             this.leadSynth = null;
             this.bassSynth = null;
             this.kickSynth = null;
             this.hatSynth = null;
-            this.sfxSynth = null;
-            this.clickSynth = null;
 
             this.melody = [
                 'E5', null, 'G5', 'A5', 'B5', null, 'A5', 'G5',
@@ -1294,49 +1311,123 @@
             ];
         }
 
+        // Mở khóa AudioContext đồng bộ ngay trong cú chạm đầu tiên của học sinh/giáo viên
+        unlockSfx() {
+            try {
+                if (!this.sfxCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return;
+                    this.sfxCtx = new AC();
+
+                    // Bộ nén DynamicsCompressor giúp tiếng SFX luôn nổi bật và không bị rè
+                    const comp = this.sfxCtx.createDynamicsCompressor();
+                    comp.threshold.value = -12;
+                    comp.knee.value = 18;
+                    comp.ratio.value = 6;
+                    comp.attack.value = 0.003;
+                    comp.release.value = 0.15;
+
+                    this.sfxMaster = this.sfxCtx.createGain();
+                    this.sfxMaster.gain.value = 0.95;
+                    this.sfxMaster.connect(comp);
+                    comp.connect(this.sfxCtx.destination);
+
+                    // Tạo sẵn buffer nhiễu trắng cho tiếng "tách", vỗ tay cổ vũ và pháo hoa
+                    const len = this.sfxCtx.sampleRate * 1.5;
+                    this.noiseBuffer = this.sfxCtx.createBuffer(1, len, this.sfxCtx.sampleRate);
+                    const data = this.noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+                }
+                if (this.sfxCtx.state === 'suspended') {
+                    this.sfxCtx.resume().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        // Hàm tiện ích phát 1 nốt nhạc cụ rõ nét bằng Web Audio
+        tone(freq, startOffset, dur, type = 'triangle', vol = 0.35, slideTo = null) {
+            if (!state.soundOn) return;
+            this.unlockSfx();
+            if (!this.sfxCtx || !this.sfxMaster) return;
+            try {
+                const t = this.sfxCtx.currentTime + startOffset;
+                const osc = this.sfxCtx.createOscillator();
+                const g = this.sfxCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+                }
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(vol, t + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+                osc.connect(g);
+                g.connect(this.sfxMaster);
+                osc.start(t);
+                osc.stop(t + dur + 0.02);
+            } catch (e) {}
+        }
+
+        // Hàm tiện ích phát tiếng nổ/tách/vỗ tay lọc tần số
+        noiseBurst(startOffset, dur, filterType = 'bandpass', freq = 2200, q = 2.0, vol = 0.4) {
+            if (!state.soundOn) return;
+            this.unlockSfx();
+            if (!this.sfxCtx || !this.sfxMaster || !this.noiseBuffer) return;
+            try {
+                const t = this.sfxCtx.currentTime + startOffset;
+                const src = this.sfxCtx.createBufferSource();
+                src.buffer = this.noiseBuffer;
+
+                const filter = this.sfxCtx.createBiquadFilter();
+                filter.type = filterType;
+                filter.frequency.setValueAtTime(freq, t);
+                filter.Q.setValueAtTime(q, t);
+
+                const g = this.sfxCtx.createGain();
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(vol, t + 0.004);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+                src.connect(filter);
+                filter.connect(g);
+                g.connect(this.sfxMaster);
+                src.start(t);
+                src.stop(t + dur + 0.02);
+            } catch (e) {}
+        }
+
         async init() {
+            this.unlockSfx();
             if (this.ready || typeof Tone === 'undefined') return;
             try {
                 await Tone.start();
+                // Giảm nhẹ nhạc nền để tiếng phím bấm & hiệu ứng luôn vang rõ bên trên
                 this.leadSynth = new Tone.PolySynth(Tone.Synth, {
                     oscillator: { type: 'triangle' },
-                    envelope: { attack: 0.01, decay: 0.14, sustain: 0.2, release: 0.18 }
+                    envelope: { attack: 0.01, decay: 0.14, sustain: 0.18, release: 0.18 }
                 }).toDestination();
-                this.leadSynth.volume.value = -13;
+                this.leadSynth.volume.value = -19;
 
                 this.bassSynth = new Tone.MonoSynth({
                     oscillator: { type: 'sawtooth' },
-                    filter: { Q: 2, type: 'lowpass', frequency: 650 },
-                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.18, release: 0.1 }
+                    filter: { Q: 2, type: 'lowpass', frequency: 600 },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.16, release: 0.1 }
                 }).toDestination();
-                this.bassSynth.volume.value = -12;
+                this.bassSynth.volume.value = -18;
 
                 this.kickSynth = new Tone.MembraneSynth({
                     pitchDecay: 0.04, octaves: 5,
-                    envelope: { attack: 0.002, decay: 0.22, sustain: 0.01, release: 0.16 }
+                    envelope: { attack: 0.002, decay: 0.2, sustain: 0.01, release: 0.14 }
                 }).toDestination();
-                this.kickSynth.volume.value = -9;
+                this.kickSynth.volume.value = -14;
 
                 const hatFilter = new Tone.Filter(7200, 'highpass').toDestination();
                 this.hatSynth = new Tone.NoiseSynth({
                     noise: { type: 'white' },
-                    envelope: { attack: 0.001, decay: 0.035, sustain: 0, release: 0.01 }
+                    envelope: { attack: 0.001, decay: 0.032, sustain: 0, release: 0.01 }
                 }).connect(hatFilter);
-                this.hatSynth.volume.value = -22;
-
-                this.sfxSynth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: 'sine' },
-                    envelope: { attack: 0.005, decay: 0.12, sustain: 0.1, release: 0.18 }
-                }).toDestination();
-                this.sfxSynth.volume.value = -8;
-
-                // Tiếng "TÁCH!" cơ học sắc nét đặc trưng phím Space Audition
-                const clickFilter = new Tone.Filter(2400, 'bandpass').toDestination();
-                this.clickSynth = new Tone.NoiseSynth({
-                    noise: { type: 'white' },
-                    envelope: { attack: 0.001, decay: 0.025, sustain: 0, release: 0.01 }
-                }).connect(clickFilter);
-                this.clickSynth.volume.value = -2;
+                this.hatSynth.volume.value = -27;
 
                 this.ready = true;
             } catch (e) {}
@@ -1351,7 +1442,7 @@
                 this.customEl.crossOrigin = 'anonymous';
             }
             this.customEl.src = this.customUrl;
-            this.customEl.volume = 0.72;
+            this.customEl.volume = 0.42; // Cân bằng để nghe rõ SFX trên nhạc MP3
             state.customAudioName = file.name;
         }
 
@@ -1423,6 +1514,7 @@
                     this.audioCtx.resume().catch(() => {});
                 }
                 this.customEl.currentTime = 0;
+                this.customEl.volume = 0.42;
                 if (state.soundOn) this.customEl.play().catch(() => {});
             } else {
                 this.stepIdx = 0;
@@ -1441,46 +1533,119 @@
             }
         }
 
-        playSpaceClick() {
-            if (!state.soundOn || !this.ready) return;
-            try {
-                const now = Tone.now() + 0.005;
-                this.clickSynth.triggerAttackRelease('64n', now);
-                this.sfxSynth.triggerAttackRelease('E6', '64n', now);
-            } catch (e) {}
+        // 1. Tiếng bấm nút giao diện nhẹ nhàng
+        playUiClick() {
+            this.tone(820, 0, 0.045, 'sine', 0.22, 1180);
+            this.noiseBurst(0, 0.018, 'highpass', 3200, 1.2, 0.14);
         }
 
+        // 2. Tiếng phím bấm Audition giòn tan khi học sinh gõ đúng chữ cái (tăng cao độ theo nhịp)
         playKeyOk(step = 0) {
-            if (!state.soundOn || !this.ready) return;
-            try {
-                const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
-                this.sfxSynth.triggerAttackRelease(notes[step % notes.length], '32n', Tone.now() + 0.005);
-            } catch (e) {}
+            const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+            const freq = scale[Math.max(0, step - 1) % scale.length];
+            // Tiếng "tốc!" cơ học sắc nét + nốt chuông sáng
+            this.noiseBurst(0, 0.024, 'bandpass', 2800, 2.2, 0.38);
+            this.tone(freq, 0, 0.09, 'triangle', 0.42, freq * 1.06);
+            this.tone(freq * 2, 0.005, 0.05, 'sine', 0.16);
         }
 
+        // 3. Tiếng gõ sai chữ cái (rõ ràng để học sinh nhận ra ngay)
         playKeyErr() {
-            if (!state.soundOn || !this.ready) return;
-            try {
-                this.sfxSynth.triggerAttackRelease('F#3', '16n', Tone.now() + 0.005);
-            } catch (e) {}
+            this.tone(210, 0, 0.12, 'sawtooth', 0.34, 135);
+            this.tone(165, 0.04, 0.12, 'square', 0.22, 110);
         }
 
+        // 4. Tiếng "TÁCH!" giòn đặc trưng Audition khi bấm phím SPACE
+        playSpaceClick() {
+            this.noiseBurst(0, 0.032, 'bandpass', 3100, 1.8, 0.72);
+            this.noiseBurst(0.004, 0.02, 'highpass', 5200, 1.0, 0.45);
+            this.tone(1480, 0, 0.04, 'triangle', 0.45, 520);
+        }
+
+        // 5. Âm thanh Bắt Đầu trận đấu ("Ready - Set - GO!")
+        playStartMatch() {
+            // 3 nhịp đếm sắc nét + hợp âm bùng nổ mở màn
+            this.tone(523.25, 0.00, 0.11, 'triangle', 0.42);
+            this.tone(659.25, 0.13, 0.11, 'triangle', 0.44);
+            this.tone(783.99, 0.26, 0.11, 'triangle', 0.46);
+            // Hợp âm GO! rực rỡ
+            [523.25, 659.25, 783.99, 1046.50].forEach(f => {
+                this.tone(f, 0.40, 0.42, 'triangle', 0.34);
+            });
+            this.tone(130.81, 0.40, 0.30, 'sine', 0.45, 65);
+            this.noiseBurst(0.40, 0.22, 'highpass', 2400, 0.8, 0.26);
+        }
+
+        // 6. Âm thanh chấm điểm riêng biệt cho từng mức: PERFECT / GREAT / GOOD / OK / MISS
         playJudge(grade) {
-            if (!state.soundOn || !this.ready) return;
-            try {
-                const now = Tone.now() + 0.01;
-                if (grade === 'PERFECT') {
-                    ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => this.sfxSynth.triggerAttackRelease(n, '16n', now + i * 0.045));
-                } else if (grade === 'GREAT') {
-                    ['E5', 'G5', 'B5'].forEach((n, i) => this.sfxSynth.triggerAttackRelease(n, '16n', now + i * 0.045));
-                } else if (grade === 'GOOD') {
-                    this.sfxSynth.triggerAttackRelease(['C5', 'G5'], '16n', now);
-                } else if (grade === 'BAD') {
-                    this.sfxSynth.triggerAttackRelease('D4', '16n', now);
-                } else {
-                    this.sfxSynth.triggerAttackRelease(['Eb3', 'C3'], '8n', now);
-                }
-            } catch (e) {}
+            if (grade === 'PERFECT') {
+                // Chuỗi hợp âm vàng lấp lánh cực đã tai
+                [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98].forEach((f, i) => {
+                    this.tone(f, i * 0.036, 0.26, 'triangle', 0.38);
+                    this.tone(f * 2, i * 0.036 + 0.01, 0.18, 'sine', 0.16);
+                });
+                this.tone(130.81, 0, 0.18, 'sine', 0.4, 80);
+            } else if (grade === 'GREAT') {
+                // Chuỗi 4 nốt vui tươi sáng rõ
+                [587.33, 739.99, 880.00, 1174.66].forEach((f, i) => {
+                    this.tone(f, i * 0.042, 0.22, 'triangle', 0.36);
+                });
+            } else if (grade === 'GOOD') {
+                // 2 nốt bật nảy rõ ràng, vui tai
+                this.tone(523.25, 0.00, 0.14, 'triangle', 0.40);
+                this.tone(783.99, 0.075, 0.22, 'triangle', 0.42);
+            } else if (grade === 'OK') {
+                // Tiếng gỗ/marimba nhẹ nhàng trung tính báo đạt mức OK
+                this.tone(440.00, 0.00, 0.10, 'sine', 0.38);
+                this.tone(392.00, 0.07, 0.14, 'triangle', 0.34);
+            } else {
+                // MISS: tiếng tụt cảm xúc "ò ó o / trượt nhịp" cực rõ
+                this.tone(311.13, 0.00, 0.16, 'sawtooth', 0.30, 260);
+                this.tone(246.94, 0.14, 0.28, 'sawtooth', 0.32, 145);
+            }
+        }
+
+        // 7. Âm thanh Cổ Vũ (Vỗ tay rào rào + tiếng còi reo hò khích lệ!)
+        playCheer() {
+            // Nhiều tiếng vỗ tay lệch nhịp tạo hiệu ứng cả lớp cổ vũ
+            for (let i = 0; i < 12; i++) {
+                const delay = i * 0.065 + Math.random() * 0.025;
+                this.noiseBurst(delay, 0.09, 'bandpass', 1250 + Math.random() * 750, 1.6, 0.34);
+            }
+            // Tiếng reo hò nền ấm + giai điệu khích lệ
+            this.noiseBurst(0.05, 0.75, 'bandpass', 950, 1.1, 0.20);
+            this.tone(659.25, 0.04, 0.14, 'triangle', 0.28, 880);
+            this.tone(880.00, 0.16, 0.28, 'triangle', 0.32, 1046.50);
+        }
+
+        // 8. Âm thanh Chúc Mừng Khi Kết Thúc (Nhạc chiến thắng + vỗ tay + pháo giấy!)
+        playVictory() {
+            // Giai điệu Fanfare chiến thắng hoành tráng
+            const melody = [
+                { f: 523.25, t: 0.00, d: 0.14 },
+                { f: 659.25, t: 0.13, d: 0.14 },
+                { f: 783.99, t: 0.26, d: 0.14 },
+                { f: 1046.50, t: 0.40, d: 0.22 },
+                { f: 783.99, t: 0.62, d: 0.12 },
+                { f: 1046.50, t: 0.76, d: 0.65 }
+            ];
+            melody.forEach(n => {
+                this.tone(n.f, n.t, n.d, 'triangle', 0.44);
+                this.tone(n.f * 0.5, n.t, n.d, 'sine', 0.24);
+            });
+            // Hợp âm kết sáng bừng
+            [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach(f => {
+                this.tone(f, 0.76, 0.70, 'triangle', 0.24);
+            });
+            // Tràng vỗ tay chúc mừng kéo dài + 2 tiếng pháo giấy "bụp!"
+            for (let i = 0; i < 20; i++) {
+                const delay = 0.25 + i * 0.08 + Math.random() * 0.03;
+                this.noiseBurst(delay, 0.11, 'bandpass', 1150 + Math.random() * 850, 1.4, 0.34);
+            }
+            this.tone(180, 0.42, 0.14, 'sine', 0.45, 55);
+            this.noiseBurst(0.42, 0.24, 'highpass', 2200, 0.7, 0.36);
+            this.tone(200, 0.85, 0.16, 'sine', 0.42, 60);
+            this.noiseBurst(0.85, 0.28, 'highpass', 2000, 0.7, 0.38);
         }
     }
 
@@ -2321,7 +2486,8 @@
             PERFECT: { text: 'PERFECT!', cls: 'judge-perfect', sub: combo > 1 ? `🔥 ${combo} COMBO!` : 'XUẤT SẮC ✨' },
             GREAT:   { text: 'GREAT!',   cls: 'judge-great',   sub: combo > 1 ? `⚡ ${combo} COMBO!` : 'TUYỆT VỜI!' },
             GOOD:    { text: 'GOOD!',    cls: 'judge-good',    sub: combo > 1 ? `✨ ${combo} COMBO!` : 'KHÁ TỐT!' },
-            BAD:     { text: 'BAD',      cls: 'judge-bad',     sub: 'Lệch nhịp nhẹ!' },
+            OK:      { text: 'OK!',      cls: 'judge-ok',      sub: 'Tạm ổn, cố lên!' },
+            BAD:     { text: 'OK!',      cls: 'judge-ok',      sub: 'Tạm ổn, cố lên!' },
             MISS:    { text: 'MISS!',    cls: 'judge-miss',    sub: 'Hết 3 lượt / Sai nhịp!' }
         };
         const info = map[grade] || map.MISS;
@@ -2391,10 +2557,10 @@
             rt.combo++; rt.goodCount++;
             rt.score += 150 + rt.combo * 15;
             rt.specialMove = 'jump'; rt.specialTimer = 0.85;
-        } else if (grade === 'BAD') {
+        } else if (grade === 'OK' || grade === 'BAD') {
             rt.combo = 0; rt.badCount++;
-            rt.score += 50;
-            rt.specialMove = 'stumble'; rt.specialTimer = 0.8;
+            rt.score += 75;
+            rt.specialMove = 'jump'; rt.specialTimer = 0.65;
         } else {
             rt.combo = 0; rt.missCount++;
             rt.specialMove = 'stumble'; rt.specialTimer = 0.85;
@@ -2402,6 +2568,10 @@
         if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
 
         audio.playJudge(grade);
+        // Tự động phát tiếng cổ vũ rộn ràng khi đạt chuỗi Combo đẹp!
+        if ((grade === 'PERFECT' && rt.combo >= 2) || (rt.combo > 0 && rt.combo % 3 === 0)) {
+            setTimeout(() => audio.playCheer(), 160);
+        }
         if (grade !== 'MISS' && (mode === 'solo' || mode === 'student')) {
             speakEnglishWord(item.word);
         }
@@ -2449,11 +2619,12 @@
             if (mode === 'solo') {
                 finishSoloMatch();
             } else if (mode === 'student') {
-                studentSyncState();
+                studentSyncState(true);
                 document.getElementById('stu-play-view').classList.add('hidden');
                 document.getElementById('stu-done-score').textContent = `${rt.score.toLocaleString('vi-VN')} PTS`;
                 document.getElementById('stu-done-view').classList.remove('hidden');
                 audio.stopMusic();
+                audio.playVictory();
             } else {
                 updateHostSplitUI();
                 checkMpBothFinished();
@@ -2481,10 +2652,10 @@
 
         const diff = Math.abs(state.barProgress - SWEET_CENTER);
         let grade = 'MISS';
-        if (diff <= 0.048) grade = 'PERFECT';
-        else if (diff <= 0.095) grade = 'GREAT';
-        else if (diff <= 0.145) grade = 'GOOD';
-        else if (diff <= 0.21) grade = 'BAD';
+        if (diff <= 0.05) grade = 'PERFECT';
+        else if (diff <= 0.10) grade = 'GREAT';
+        else if (diff <= 0.155) grade = 'GOOD';
+        else if (diff <= 0.22) grade = 'OK';
 
         applyGradeToRuntime(rt, wordList, grade, mode, false);
     }
@@ -2709,22 +2880,25 @@
 
         updateSoloPlayUI();
         await audio.startMusic();
+        audio.playStartMatch();
     }
 
     function finishSoloMatch() {
         state.phase = 'SUMMARY';
         audio.stopMusic();
+        audio.playVictory();
         document.getElementById('solo-play-hud').classList.add('hidden');
         document.getElementById('hud-progress-pill').classList.add('hidden');
 
         const rt = state.solo;
         document.getElementById('summary-headline').textContent = `${rt.score.toLocaleString('vi-VN')} ĐIỂM!`;
         document.getElementById('summary-body').innerHTML = `
-            <div class="grid grid-cols-4 gap-2 text-center">
-                <div class="bg-white/10 rounded-xl p-2.5"><div class="text-xs font-bold text-yellow-300">PERFECT</div><div class="text-xl font-black">${rt.perfectCount}</div></div>
-                <div class="bg-white/10 rounded-xl p-2.5"><div class="text-xs font-bold text-cyan-300">GREAT</div><div class="text-xl font-black">${rt.greatCount}</div></div>
-                <div class="bg-white/10 rounded-xl p-2.5"><div class="text-xs font-bold text-emerald-300">GOOD</div><div class="text-xl font-black">${rt.goodCount}</div></div>
-                <div class="bg-white/10 rounded-xl p-2.5"><div class="text-xs font-bold text-rose-400">MISS</div><div class="text-xl font-black">${rt.missCount}</div></div>
+            <div class="grid grid-cols-5 gap-1.5 text-center">
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-[11px] font-bold text-yellow-300">PERFECT</div><div class="text-lg sm:text-xl font-black">${rt.perfectCount}</div></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-[11px] font-bold text-cyan-300">GREAT</div><div class="text-lg sm:text-xl font-black">${rt.greatCount}</div></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-[11px] font-bold text-emerald-300">GOOD</div><div class="text-lg sm:text-xl font-black">${rt.goodCount}</div></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-[11px] font-bold text-orange-300">OK</div><div class="text-lg sm:text-xl font-black">${rt.badCount}</div></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-[11px] font-bold text-rose-400">MISS</div><div class="text-lg sm:text-xl font-black">${rt.missCount}</div></div>
             </div>
             <div class="mt-3 text-sm font-extrabold text-pink-200">🔥 Max Combo: ${rt.maxCombo}</div>
         `;
@@ -2763,6 +2937,7 @@
         hostSyncRoom('playing');
         updateHostSplitUI();
         await audio.startMusic();
+        audio.playStartMatch();
     }
 
     function checkMpBothFinished() {
@@ -2775,6 +2950,7 @@
     function finishMpMatch() {
         state.phase = 'SUMMARY';
         audio.stopMusic();
+        audio.playVictory();
         document.getElementById('mp-split-hud').classList.add('hidden');
         document.getElementById('hud-progress-pill').classList.add('hidden');
 
@@ -2791,7 +2967,7 @@
                 <div class="text-lg font-black text-white truncate">${CHAR_INFO[rt.charId].emoji} ${rt.ready ? rt.name : 'Trống'}</div>
                 <div class="font-cyber text-2xl font-black text-yellow-300 my-1">${rt.score.toLocaleString('vi-VN')}</div>
                 <div class="text-xs font-bold text-purple-200">
-                    ✨ Perfect: ${rt.perfectCount} • Great: ${rt.greatCount} • Miss: ${rt.missCount} • Max Combo: ${rt.maxCombo}
+                    ✨ Perfect: ${rt.perfectCount} • Good: ${rt.goodCount} • OK: ${rt.badCount} • Miss: ${rt.missCount} • Combo: ${rt.maxCombo}
                 </div>
             </div>
         `;
@@ -3144,6 +3320,17 @@
             }
         });
 
+        // Nút bật/tắt âm thanh ngay trên màn hình điện thoại học sinh
+        const btnStuSound = document.getElementById('btn-stu-sound');
+        if (btnStuSound) {
+            btnStuSound.addEventListener('click', () => {
+                state.soundOn = !state.soundOn;
+                btnStuSound.textContent = state.soundOn ? '🔊' : '🔇';
+                if (state.soundOn) audio.playUiClick();
+                showToast(state.soundOn ? '🔊 Đã bật âm thanh' : '🔇 Đã tắt âm thanh');
+            });
+        }
+
         // Lắng nghe trạng thái phòng phát từ máy tính Giáo Viên
         roomNet.onHostState = (data) => {
             if (!data) return;
@@ -3175,6 +3362,7 @@
                 document.getElementById('stu-play-view').classList.remove('hidden');
                 updateStudentPlayUI();
                 audio.startMusic();
+                audio.playStartMatch();
             } else if (state.student.joined && data.status === 'waiting' && state.student.roomStatus === 'playing') {
                 state.student.roomStatus = 'waiting';
                 audio.stopMusic();
@@ -3226,6 +3414,8 @@
             } else if (msg.type === 'state' && state.phase === 'MP_PLAY' && !local.isBot) {
                 if (msg.matchId && state.matchId && msg.matchId !== state.matchId) return;
                 const prevJudgeTs = local.lastJudgeTs;
+                const prevTypedCount = local.typedCount;
+                const prevWordIndex = local.wordIndex;
                 Object.assign(local, {
                     score: msg.score,
                     combo: msg.combo,
@@ -3241,11 +3431,20 @@
                     badCount: msg.badCount || 0,
                     missCount: msg.missCount
                 });
+                // Phát tiếng gõ phím trên màn hình giáo viên khi học sinh nhập trên điện thoại
+                if (msg.wordIndex === prevWordIndex && msg.typedCount > prevTypedCount) {
+                    audio.playKeyOk(msg.typedCount);
+                }
                 if (msg.lastJudgeTs && msg.lastJudgeTs !== prevJudgeTs) {
                     local.lastJudgeTs = msg.lastJudgeTs;
                     local.lastJudge = msg.lastJudge;
+                    if (msg.lastJudge !== 'MISS') audio.playSpaceClick();
+                    audio.playJudge(msg.lastJudge);
+                    if ((msg.lastJudge === 'PERFECT' && local.combo >= 2) || (local.combo > 0 && local.combo % 3 === 0)) {
+                        setTimeout(() => audio.playCheer(), 160);
+                    }
                     if (msg.lastJudge === 'PERFECT') { local.specialMove = 'spin'; local.specialTimer = 1.25; spawnStageBurst(idx, 0xfacc15, 20); }
-                    else if (msg.lastJudge === 'GREAT' || msg.lastJudge === 'GOOD') { local.specialMove = 'jump'; local.specialTimer = 1.0; spawnStageBurst(idx, 0x38bdf8, 12); }
+                    else if (msg.lastJudge === 'GREAT' || msg.lastJudge === 'GOOD' || msg.lastJudge === 'OK') { local.specialMove = 'jump'; local.specialTimer = 1.0; spawnStageBurst(idx, 0x38bdf8, 12); }
                     else { local.specialMove = 'stumble'; local.specialTimer = 0.8; }
                     showJudgeIn(document.getElementById(`mp-${slot}-judge`), document.getElementById(`mp-${slot}-judge-word`), document.getElementById(`mp-${slot}-judge-sub`), msg.lastJudge, local.combo);
                 }
@@ -3335,12 +3534,18 @@
             if (item) speakEnglishWord(item.word);
         });
         document.getElementById('btn-toggle-kb').addEventListener('click', () => {
+            audio.playUiClick();
             document.getElementById('solo-virtual-kb').classList.toggle('hidden');
+        });
+        document.getElementById('btn-cheer').addEventListener('click', () => {
+            audio.playCheer();
+            showToast('👏 Cả lớp cổ vũ cực sung!!');
         });
         document.getElementById('btn-sound').addEventListener('click', () => {
             state.soundOn = !state.soundOn;
             document.getElementById('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
             if (audio.customEl) audio.customEl.muted = !state.soundOn;
+            if (state.soundOn) audio.playUiClick();
             showToast(state.soundOn ? '🔊 Đã bật âm thanh' : '🔇 Đã tắt âm thanh');
         });
 
@@ -3485,6 +3690,12 @@
     // =========================================================================
     // 10. KHỞI CHẠY ỨNG DỤNG
     // =========================================================================
+    // 10. KHỞI CHẠY ỨNG DỤNG & MỞ KHÓA ÂM THANH TỰ ĐỘNG CHO ĐIỆN THOẠI / PC
+    // =========================================================================
+    ['pointerdown', 'touchstart', 'keydown'].forEach(evtName => {
+        window.addEventListener(evtName, () => audio.unlockSfx(), { passive: true });
+    });
+
     window.addEventListener('load', () => {
         resizeConfetti();
         if (IS_STUDENT) {
